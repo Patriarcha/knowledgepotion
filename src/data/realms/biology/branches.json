@@ -1,0 +1,40 @@
+{
+  "branches": [
+    {
+      "id": "cell",
+      "title": "The Cell",
+      "icon": "🔬",
+      "summary": "A walled town with gates, a town hall, power houses and a post office.",
+      "concept": "Membrane, nucleus, mitochondria, ribosomes, Golgi apparatus.",
+      "status": "planned",
+      "goods": []
+    },
+    {
+      "id": "dna",
+      "title": "From DNA to Protein",
+      "icon": "🧬",
+      "summary": "The town hall's one precious book is copied page by page and carried to the workshops.",
+      "concept": "DNA, transcription, translation, proteins, mutations.",
+      "status": "planned",
+      "goods": []
+    },
+    {
+      "id": "energy-of-life",
+      "title": "The Energy of Life",
+      "icon": "🍃",
+      "summary": "Sunlight in the leaf kitchens becomes sugar, and the power stations turn it into coins.",
+      "concept": "Photosynthesis, cellular respiration, ATP.",
+      "status": "planned",
+      "goods": []
+    },
+    {
+      "id": "immunity",
+      "title": "Defence and Immunity",
+      "icon": "🛡️",
+      "summary": "Guards patrol the roads, check every badge and remember past invaders.",
+      "concept": "Pathogens, white blood cells, antibodies, vaccines.",
+      "status": "planned",
+      "goods": []
+    }
+  ]
+}

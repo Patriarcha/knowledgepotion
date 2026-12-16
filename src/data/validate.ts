@@ -1,8 +1,8 @@
 // Small hand-written validators for the JSON files. Every error says which file
 // and which field is wrong, so a typo in a topic is easy to find.
 
-import { BUILDING_KINDS, CARGO_KINDS, GROUND_THEMES } from '../registry';
-import type { BuildingDef, FlowDef, Info, Point, Pond, RealmMeta, RoadDef, TopicDef, WorldDef } from '../types';
+import { BUILDING_KINDS, CARGO_KINDS, GROUND_THEMES, WORKER_KINDS } from '../registry';
+import type { BranchDef, BuildingDef, FlowDef, Info, Point, Pond, RealmMeta, RoadDef, TopicDef, WorldDef } from '../types';
 
 type Obj = Record<string, unknown>;
 
@@ -78,6 +78,31 @@ export function parseRealm(raw: unknown, file: string): RealmMeta {
   };
 }
 
+export function parseBranches(raw: unknown, file: string): BranchDef[] {
+  const root = obj(raw, file);
+  const seen = new Set<string>();
+  return list(root.branches, `${file}.branches`).map((b, i): BranchDef => {
+    const where = `${file}.branches[${i}]`;
+    const o = obj(b, where);
+    const id = str(o, 'id', where);
+    if (seen.has(id)) fail(where, `branch id "${id}" is used twice`);
+    seen.add(id);
+    return {
+      id,
+      title: str(o, 'title', where),
+      icon: str(o, 'icon', where),
+      worker: o.worker === undefined ? undefined : oneOf(o, 'worker', where, WORKER_KINDS),
+      summary: str(o, 'summary', where),
+      concept: str(o, 'concept', where),
+      status: oneOf(o, 'status', where, ['built', 'planned'] as const),
+      goods: list(o.goods ?? [], `${where}.goods`).map((g, j) => {
+        if (typeof g !== 'string' || !(CARGO_KINDS as readonly string[]).includes(g)) fail(`${where}.goods[${j}]`, `must be one of: ${CARGO_KINDS.join(', ')}`);
+        return g as (typeof CARGO_KINDS)[number];
+      }),
+    };
+  });
+}
+
 export function parseWorld(raw: unknown, file: string): WorldDef {
   const o = obj(raw, file);
   const ponds = list(o.ponds ?? [], `${file}.ponds`).map((p, i): Pond => {
@@ -137,6 +162,7 @@ export function parseTopic(raw: unknown, file: string): TopicDef {
       startDelayMs: num(o, 'startDelayMs', where, 0, 60000, 0),
       speed: num(o, 'speed', where, 10, 400, 100),
       workers: Math.round(num(o, 'workers', where, 1, 8, 1)),
+      worker: o.worker === undefined ? undefined : oneOf(o, 'worker', where, WORKER_KINDS),
       info: info(o.info, `${where}.info`),
     };
   });
@@ -145,6 +171,7 @@ export function parseTopic(raw: unknown, file: string): TopicDef {
     id: str(root, 'id', file),
     title: str(root, 'title', file),
     order: num(root, 'order', file, 0, 1000, 100),
+    branch: root.branch === undefined ? undefined : str(root, 'branch', file),
     buildings,
     roads,
     flows,

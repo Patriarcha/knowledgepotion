@@ -6,6 +6,8 @@ import { Scene } from './scene';
 import type { SceneHooks } from './scene';
 import type { Bounds, Info, RealmData } from './types';
 import { Bubble } from './ui/bubble';
+import { Icons } from './ui/icons';
+import { Inventory } from './ui/inventory';
 import { hexToNumber } from './util';
 import { setTextResolution, textResolutionFor } from './world/text';
 
@@ -89,6 +91,20 @@ async function start(): Promise<void> {
     return s;
   };
 
+  // --- Inventory: which topic is which economic branch ---------------------------
+  const inventory = new Inventory(document.getElementById('inventory')!, new Icons(app.renderer), (bounds) => {
+    if (!transition) active.camera.fitBounds(bounds);
+  });
+  const toggleInventory = (): void => {
+    if (transition) return;
+    if (inventory.open) inventory.close();
+    else {
+      deselect();
+      inventory.show(active.data);
+    }
+  };
+  document.getElementById('inventory-btn')!.addEventListener('click', toggleInventory);
+
   // --- Menu and heads-up card ------------------------------------------------
   const realmsNav = document.getElementById('realms')!;
   const topicsNav = document.getElementById('topics')!;
@@ -103,6 +119,7 @@ async function start(): Promise<void> {
     btn.querySelector('.icon')!.textContent = r.meta.icon;
     btn.querySelector('.name')!.textContent = r.meta.title;
     btn.addEventListener('click', () => {
+      if (inventory.open) inventory.close();
       const box = btn.getBoundingClientRect();
       switchTo(r.meta.id, { x: box.left + box.width / 2, y: box.top + box.height / 2 });
     });
@@ -118,7 +135,8 @@ async function start(): Promise<void> {
     for (const t of realm.topics) {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.textContent = t.title;
+      const icon = realm.branches.find((b) => b.id === t.branch)?.icon;
+      btn.textContent = icon ? `${icon} ${t.title}` : t.title;
       btn.addEventListener('click', () => {
         if (!transition) sceneFor(realm.meta.id).camera.fitBounds(t.bounds);
       });
@@ -214,6 +232,14 @@ async function start(): Promise<void> {
   const STEP = 140;
   window.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || transition) return;
+    if (e.key === 'i' || e.key === 'I') {
+      toggleInventory();
+      return;
+    }
+    if (inventory.open) {
+      if (e.key === 'Escape') inventory.close();
+      return;
+    }
     const cam = active.camera;
     const digit = Number(e.key);
     if (Number.isInteger(digit) && digit >= 1 && digit <= realms.length) {

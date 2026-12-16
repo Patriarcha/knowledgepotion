@@ -1,0 +1,131 @@
+{
+  "branches": [
+    {
+      "id": "stonemasonry",
+      "title": "Stonemasonry",
+      "icon": "🧱",
+      "summary": "The quarry holds the stone, the masons cut it into finished blocks, and the warden at the gate decides which yard gets each order.",
+      "concept": "Web requests: client, load balancer, application servers, database.",
+      "status": "built",
+      "goods": [
+        "request",
+        "data"
+      ],
+      "worker": "mason"
+    },
+    {
+      "id": "construction",
+      "title": "Construction",
+      "icon": "🏗️",
+      "summary": "A steward plans the site, carriers bring bricks, and one big estate becomes many separate houses.",
+      "concept": "Virtualisation: physical servers, hypervisor, virtual machines.",
+      "status": "built",
+      "goods": [
+        "resources",
+        "cpu"
+      ],
+      "worker": "builder"
+    },
+    {
+      "id": "post",
+      "title": "Post and Couriers",
+      "icon": "📯",
+      "summary": "Couriers carry sealed notes between houses. The post office sorts them and delivers a copy to everyone who asked.",
+      "concept": "Event-driven architecture: producers, brokers, consumers.",
+      "status": "built",
+      "goods": [
+        "event",
+        "ack"
+      ],
+      "worker": "courier"
+    },
+    {
+      "id": "mining",
+      "title": "Mining and Mint",
+      "icon": "⛏️",
+      "summary": "Miners dig for the seal number. The first to find it brings up a sealed page that every archive records.",
+      "concept": "Blockchain: transactions, mining, blocks, nodes.",
+      "status": "built",
+      "goods": [
+        "tx",
+        "block"
+      ],
+      "worker": "miner"
+    },
+    {
+      "id": "farming",
+      "title": "Farming and Rent",
+      "icon": "🌾",
+      "summary": "Farmers rent land from the great estate, open an extra field in the harvest rush and pay for what they use.",
+      "concept": "Cloud computing: self-service, elasticity, pay-as-you-go.",
+      "status": "built",
+      "goods": [
+        "request",
+        "resources",
+        "usage",
+        "coin"
+      ],
+      "worker": "farmer"
+    },
+    {
+      "id": "baking",
+      "title": "Baking and Milling",
+      "icon": "🥖",
+      "summary": "Grain goes to the mill, flour to the bakery, bread to the market, one stage after another.",
+      "concept": "Data pipelines: sources, transformation and loading (ETL).",
+      "status": "planned",
+      "goods": [],
+      "worker": "baker"
+    },
+    {
+      "id": "fishing",
+      "title": "Fishing and Harbour",
+      "icon": "🎣",
+      "summary": "Fishers cast nets into the river, and ships carry the catch along fixed routes to the harbour.",
+      "concept": "Networks: packets, routing and DNS.",
+      "status": "planned",
+      "goods": [],
+      "worker": "fisher"
+    },
+    {
+      "id": "woodcutting",
+      "title": "Woodcutting and Sawmill",
+      "icon": "🪓",
+      "summary": "Woodcutters bring in logs, and the sawmill turns them into planks and keeps count.",
+      "concept": "Logs, metrics and observability.",
+      "status": "planned",
+      "goods": [],
+      "worker": "woodcutter"
+    },
+    {
+      "id": "hunting",
+      "title": "Hunting and Guard",
+      "icon": "🏹",
+      "summary": "Hunters track intruders and keep the wolves away from the herds.",
+      "concept": "Security: threats, firewalls, authentication.",
+      "status": "planned",
+      "goods": [],
+      "worker": "hunter"
+    },
+    {
+      "id": "smithing",
+      "title": "Smithing and Forge",
+      "icon": "🔨",
+      "summary": "Ore becomes tools, tools make better tools, and every step is checked before it leaves the forge.",
+      "concept": "DevOps: build pipelines, CI/CD, automation.",
+      "status": "planned",
+      "goods": [],
+      "worker": "smith"
+    },
+    {
+      "id": "alchemy",
+      "title": "Alchemy",
+      "icon": "⚗️",
+      "summary": "Alchemists brew the Knowledge Potion: ingredients, trials and a better recipe every time.",
+      "concept": "AI and neural networks: data, training, models.",
+      "status": "planned",
+      "goods": [],
+      "worker": "alchemist"
+    }
+  ]
+}

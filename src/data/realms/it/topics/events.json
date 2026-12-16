@@ -162,7 +162,8 @@
         "term": "Event (a fact that happened)",
         "story": "The note says what happened, \"order 4711 was placed\", and nothing more. It does not give orders to anybody. The postmaster stamps a receipt, and the runner walks home.",
         "science": "An event is a record of a fact in the past, usually small JSON or similar data. The broker's receipt (acknowledgement) tells the producer the event is safely stored, which is all the producer needs to know."
-      }
+      },
+      "worker": "courier"
     },
     {
       "id": "flow-deliver-1",
@@ -181,7 +182,8 @@
         "term": "Event delivery and acknowledgement",
         "story": "The courier brings the news, waits while the keeper does his job, and returns with the \"received\" slip.",
         "science": "The broker delivers the event to the consumer. After the consumer has processed it, it acknowledges. If no acknowledgement comes, the broker delivers again: this is called at-least-once delivery."
-      }
+      },
+      "worker": "courier"
     },
     {
       "id": "flow-deliver-2",
@@ -200,7 +202,8 @@
         "term": "Fan-out",
         "story": "While the first courier is still walking, a second one carries another copy of the same news to a different house.",
         "science": "Publishing one event and delivering a copy to every subscriber is called fan-out (publish/subscribe). The consumers run in parallel."
-      }
+      },
+      "worker": "courier"
     },
     {
       "id": "flow-deliver-3",
@@ -219,7 +222,9 @@
         "term": "Backlog (consumer lag)",
         "story": "This courier waits a long time at the accountants' door. The others have already finished and are fetching the next note, and nobody hurries him.",
         "science": "A consumer that is slower than the stream of events falls behind. The events wait safely in the broker. This is the buffer that makes event-driven systems resilient to traffic peaks."
-      }
+      },
+      "worker": "courier"
     }
-  ]
+  ],
+  "branch": "post"
 }

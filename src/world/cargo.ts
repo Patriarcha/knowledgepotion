@@ -26,10 +26,10 @@ export function drawCargo(kind: Cargo): Graphics {
       g.circle(5, 5, 3).fill(0xc0392b);
       break;
     case 'data':
-      // A sack of grain.
-      g.ellipse(0, 1, 10, 9).fill(0xe3c15a).stroke({ width: 1.8, color: 0x7a5a1f });
-      g.rect(-3.5, -10, 7, 5).fill(0xb89a55).stroke({ width: 1.2, color: 0x7a5a1f });
-      for (const [x, y] of [[-3, 0], [3, 3], [1, -2]]) g.circle(x, y, 1.1).fill(0xfff2b8);
+      // A finished stone block: the response.
+      g.poly([-10, -3, -6, -9, 10, -9, 10, 7, -10, 7]).fill(0xcfcabb).stroke({ width: 1.8, color: 0x5a5648 });
+      g.poly([-10, -3, -6, -9, 10, -9, 6, -3]).fill(0xe9e6da).stroke({ width: 1.2, color: 0x5a5648 });
+      g.moveTo(-3, 1).lineTo(5, 1).moveTo(-5, 4).lineTo(2, 4).stroke({ width: 1, color: 0x8a8678 });
       break;
     case 'cpu':
       // An hourglass: a slice of working time.

@@ -354,3 +354,266 @@ body.dragging canvas {
   line-height: 1;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
 }
+
+/* --- Inventory ---------------------------------------------------------------- */
+.inv-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f6ead0;
+  font: bold 14px 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.inv-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.inv-btn:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.inventory {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 16px 16px;
+  background: rgba(10, 8, 6, 0.62);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.inventory[hidden] {
+  display: none;
+}
+
+.inventory.shown {
+  opacity: 1;
+}
+
+.inv-panel {
+  width: min(1040px, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--parchment);
+  border: 3px solid var(--wood);
+  border-top: 8px solid var(--accent);
+  border-radius: 16px;
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.5);
+  transform: translateY(14px) scale(0.97);
+  transition: transform 0.22s ease;
+}
+
+.inventory.shown .inv-panel {
+  transform: none;
+}
+
+.inv-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px 10px;
+  border-bottom: 2px solid rgba(107, 74, 43, 0.25);
+}
+
+.inv-head h2 {
+  margin: 0;
+  font: bold 24px Georgia, serif;
+}
+
+.inv-sub {
+  margin: 3px 0 0;
+  font-size: 14px;
+  opacity: 0.75;
+}
+
+.inv-close {
+  align-self: flex-start;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.inv-close:hover {
+  background: rgba(107, 74, 43, 0.15);
+}
+
+.inv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 12px;
+  padding: 14px 18px 18px;
+  overflow-y: auto;
+}
+
+.inv-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 11px 13px 12px;
+  background: #fffdf3;
+  border: 2px solid var(--wood);
+  border-radius: 12px;
+  animation: inv-in 0.3s ease both;
+}
+
+.inv-card.planned {
+  border-style: dashed;
+  background: rgba(255, 253, 243, 0.55);
+  opacity: 0.8;
+}
+
+@keyframes inv-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.inv-top {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.inv-pic {
+  flex: none;
+  width: 62px;
+  height: 78px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-radius: 10px;
+  background: linear-gradient(#e8f0d6, #cfdcb4);
+  overflow: hidden;
+}
+
+.inv-card.planned .inv-pic {
+  filter: grayscale(0.7);
+}
+
+.inv-pic img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.inv-pic.emoji {
+  align-items: center;
+  font-size: 34px;
+}
+
+.inv-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.inv-title h3 {
+  margin: 0;
+  font: bold 17px Georgia, serif;
+}
+
+.inv-chip {
+  padding: 1px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.inv-chip.built {
+  background: #3f8f4a;
+  color: #fff;
+}
+
+.inv-chip.planned {
+  background: #d8cfb8;
+  color: #5a4a30;
+}
+
+.inv-worker {
+  margin: 3px 0 0;
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.inv-summary,
+.inv-concept {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.inv-concept {
+  padding-left: 9px;
+  border-left: 4px solid #3b6ea5;
+}
+
+.inv-goods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.inv-good {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 9px 1px 4px;
+  border: 1px solid rgba(107, 74, 43, 0.4);
+  border-radius: 999px;
+  background: #f3e2b8;
+  font-size: 12px;
+}
+
+.inv-good img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.inv-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.inv-topics button {
+  padding: 3px 12px;
+  border: 2px solid var(--wood);
+  border-radius: 999px;
+  background: #f3e2b8;
+  color: var(--ink);
+  font: bold 13px 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.inv-topics button:hover {
+  background: #ffe9a8;
+}
+
+@media (max-width: 680px) {
+  .inv-btn span {
+    display: none;
+  }
+}

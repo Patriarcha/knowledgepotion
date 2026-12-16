@@ -2,19 +2,20 @@
 
 Living top-down worlds that explain STEM. Each science is a **realm** with its own look, chosen from the menu at the top. Click a building, a road or a villager to read what it stands for.
 
-**Slice 6** (this version): a realm menu with an animated change between realms (a circle of the new realm opens from the menu button). Realms: IT (five districts, finished), and Physics, Cosmos and Biology (a themed ground and signposts that describe the planned chapters). Keys 1-4 change the realm.
+**Slice 7** (this version): every IT topic is now an economic **branch**, like the production chains in Settlers. Each branch has its own worker, with his own look, and his own buildings. The Inventory (button at the top, or key `I`) shows which topic is which branch, and which branches are still only planned.
 
-The table below is the IT realm.
+Realms: IT (five districts, finished), and Physics, Cosmos and Biology (a themed ground and signposts that describe the planned chapters). Keys 1-4 change the realm.
 
-| Village | IT |
-|---|---|
-| Cottage | Client (browser or app) |
-| Town Gate | Load balancer |
-| Bakery 1 and 2 | Application servers |
-| Granary | Database |
-| Roads | Internet, internal network, database network, virtual network |
-| Manor / Steward's Tower / Guest Houses | Physical server / hypervisor / virtual machines |
-| Villager with a scroll / a sack | Request / response |
+## The IT branches
+
+| Branch | Worker | Topic | What it stands for |
+|---|---|---|---|
+| 🧱 Stonemasonry | Stonemason | A web request | Cottage = client, Town Gate = load balancer, Mason's Yards = application servers, Quarry = database, scroll / stone block = request / response |
+| 🏗️ Construction | Builder | Virtualisation | Manor / Steward's Tower / Guest Houses = physical server / hypervisor / virtual machines |
+| 📯 Post and Couriers | Courier | Events | Workshops and a post office: producers, broker, consumers |
+| ⛏️ Mining and Mint | Miner | Blockchain | The Mine = miners and the proof of work, Archives = nodes |
+| 🌾 Farming and Rent | Farmer | Cloud computing | The Royal Estate = the provider, farms = rented virtual machines |
+| 🥖 🎣 🪓 🏹 🔨 ⚗️ | Baker, fisher, woodcutter, hunter, smith, alchemist | planned | Data pipelines, networks, observability, security, DevOps, AI |
 
 ## Controls
 
@@ -25,6 +26,7 @@ The table below is the IT realm.
 | Whole map | button | button | `0` |
 | Jump to a district | district buttons at the top | district buttons | |
 | Close a bubble | click the map or the x | tap the map | `Esc` |
+| Inventory | the Inventory button | the Inventory button | `I` (`Esc` closes it) |
 
 ## Run it
 
@@ -61,6 +63,9 @@ src/world/themes.ts          the grounds of non-meadow realms (blueprint, night 
 src/data/validate.ts         the checks (and the error messages)
 src/registry.ts              the building kinds and cargo kinds the engine can draw
 src/world/                   drawing and animation (terrain, buildings, road, villager, cargo)
+src/world/workers.ts         the worker professions: clothes, hats, tools, and the random skin, hair and beard of each person
+src/ui/inventory.ts          the Inventory panel (cards for each branch)
+src/ui/icons.ts              draws worker portraits and cargo icons into pictures for the Inventory
 src/world/ground.ts          the painted grass (made on a canvas at start-up, no image files)
 src/world/light.ts           the sunlight filter that shades the buildings (warm upper left, cool lower right)
 src/world/paint.ts           small painting helpers (roof tiles, wall speckle)
@@ -77,23 +82,24 @@ Drop a new file into `src/data/realms/<realm>/topics/`. It is picked up automati
   "id": "my-topic",
   "order": 3,
   "title": "Shown on the district button",
+  "branch": "stonemasonry",
 
   "buildings": [
-    { "id": "well", "kind": "granary", "label": "Well",
+    { "id": "well", "kind": "quarry", "label": "Stone well",
       "at": { "x": 600, "y": 250 },
       "info": { "title": "...", "term": "...", "story": "...", "science": "..." } }
   ],
 
   "roads": [
-    { "id": "road-bakery-well", "from": "bakery", "to": "well",
+    { "id": "road-yard-well", "from": "yard", "to": "well",
       "via": [ { "x": 420, "y": 320 }, { "x": 420, "y": 250 } ],
       "info": { "title": "...", "term": "...", "story": "...", "science": "..." } }
   ],
 
   "flows": [
-    { "id": "flow-water", "stops": ["bakery", "well"],
+    { "id": "flow-water", "stops": ["yard", "well"],
       "cargoForward": "request", "cargoBack": "data",
-      "speed": 100, "pauseMs": 1000, "workers": 2, "startDelayMs": 0,
+      "worker": "mason", "speed": 100, "pauseMs": 1000, "workers": 2, "startDelayMs": 0,
       "info": { "title": "...", "term": "...", "story": "...", "science": "..." } }
   ]
 }
@@ -105,6 +111,7 @@ Drop a new file into `src/data/realms/<realm>/topics/`. It is picked up automati
 - A flow only lists its `stops` (building ids). The villager finds the roads between them, goes to the last stop and back, and rests at every stop.
 - Buildings, roads and flows may refer to things from other topic files, so topics can connect to each other. Every `id` must be unique across all files.
 - Mistakes show up as a message on the page that names the file and the field.
+- `branch` (optional) is the id of a branch in the realm's `branches.json`. A flow's `worker` (optional) is a profession; if you leave it out, the worker of the topic's branch is used.
 - New building looks and cargo looks are added in `src/registry.ts` plus a drawing function in `src/world/`.
 
 ## Adding a realm
@@ -115,3 +122,21 @@ Drop a new file into `src/data/realms/<realm>/topics/`. It is picked up automati
    - `topics/*.json`: the same format as the IT topics.
 2. That is all: the realm appears in the menu and gets key `1`-`9` by its order.
 3. A new look for the ground: add a theme name in `src/registry.ts` and paint it in `src/world/themes.ts`.
+
+## Adding a branch
+
+Each realm may have a `branches.json`. It is the list shown in the Inventory:
+
+```json
+{ "branches": [
+  { "id": "stonemasonry", "title": "Stonemasonry", "icon": "🧱", "worker": "mason",
+    "summary": "One or two sentences in village words.",
+    "concept": "What it teaches, in the science's words.",
+    "status": "built", "goods": ["request", "data"] }
+] }
+```
+
+- `status` is `built` (at least one topic has `"branch": "<id>"`) or `planned` (greyed out, nothing to open yet).
+- To build a planned branch: write a topic with that `branch`, then change its status to `built`.
+- `worker` is one of: citizen, mason, builder, courier, miner, farmer, clerk, baker, fisher, hunter, woodcutter, smith, alchemist. A new profession is a new entry in `LOOKS` in `src/world/workers.ts` plus its name in `src/registry.ts`.
+- Realms without workers (Physics, Cosmos, Biology) leave `worker` out and show the icon instead.

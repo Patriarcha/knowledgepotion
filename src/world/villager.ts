@@ -4,14 +4,13 @@ import { makeText } from './text';
 import { CARGO_KINDS } from '../registry';
 import type { Cargo, Flow } from '../types';
 import { CARGO_LABEL, drawCargo } from './cargo';
+import { createWorkerFigure, hashString } from './workers';
 
 export interface VillagerHandle {
   view: Container;
   setSelected(selected: boolean): void;
   update(dt: number): void;
 }
-
-const OUTLINE = 0x3b2a18;
 
 /** `index` is this villager's number within its flow; later ones start later. */
 export function createVillager(
@@ -46,18 +45,9 @@ export function createVillager(
   ring.visible = false;
 
   const inner = new Container(); // flips left/right and bobs
-  const legL = new Graphics().rect(-5.5, -11, 4.5, 11).fill(0x4a3524).stroke({ width: 1.2, color: OUTLINE });
-  const legR = new Graphics().rect(1, -11, 4.5, 11).fill(0x4a3524).stroke({ width: 1.2, color: OUTLINE });
-  const torso = new Graphics();
-  torso.roundRect(-9, -28, 18, 19, 5).fill(0x3b6ea5).stroke({ width: 2, color: 0x1f3d63 });
-  torso.rect(-9, -16, 18, 3.5).fill(0x5a3a1c);
-  torso.circle(-10, -20, 3).fill(0xf2c9a0).stroke({ width: 1, color: 0x8a5a3a });
-  torso.circle(10, -20, 3).fill(0xf2c9a0).stroke({ width: 1, color: 0x8a5a3a });
-  torso.circle(0, -34, 7.5).fill(0xf2c9a0).stroke({ width: 1.5, color: 0x8a5a3a });
-  torso.circle(2.5, -34, 1).fill(0x222222);
-  torso.circle(-2.5, -34, 1).fill(0x222222);
-  torso.ellipse(0, -39, 10, 4).fill(0x7a4a24).stroke({ width: 1.5, color: OUTLINE });
-  torso.rect(-5, -47, 10, 8).fill(0x8d5a2e).stroke({ width: 1.5, color: OUTLINE });
+  // Each profession looks different; each person of it a little different again.
+  const fig = createWorkerFigure(flow.worker, hashString(`${flow.id}#${index}`));
+  const { legL, legR, body: torso } = fig;
 
   const cargoSlot = new Container();
   cargoSlot.position.set(0, -18);
@@ -76,10 +66,10 @@ export function createVillager(
   tagText.anchor.set(0.5);
   const tagBg = new Graphics();
   tag.addChild(tagBg, tagText);
-  tag.position.set(0, -62);
+  tag.position.set(0, fig.top - 14);
 
   view.addChild(ring, shadow, inner, tag);
-  view.hitArea = new Rectangle(-18, -52, 36, 58);
+  view.hitArea = new Rectangle(-18, fig.top - 4, 36, -fig.top + 10);
   view.eventMode = 'static';
   view.cursor = 'pointer';
   view.on('pointertap', onSelect);

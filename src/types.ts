@@ -1,6 +1,6 @@
-import type { BuildingKind, Cargo, GroundTheme } from './registry';
+import type { BuildingKind, Cargo, GroundTheme, WorkerKind } from './registry';
 
-export type { BuildingKind, Cargo, GroundTheme };
+export type { BuildingKind, Cargo, GroundTheme, WorkerKind };
 
 export interface Point {
   x: number;
@@ -78,6 +78,8 @@ export interface FlowDef {
   speed: number;
   /** How many villagers walk this flow. */
   workers: number;
+  /** Their profession. Default: the worker of the topic's branch. */
+  worker?: WorkerKind;
   info: Info;
 }
 
@@ -86,6 +88,8 @@ export interface TopicDef {
   title: string;
   /** Position in the district list (lowest first). The first one is where the map opens. */
   order: number;
+  /** The economic branch this topic belongs to (an id from branches.json). */
+  branch?: string;
   buildings: BuildingDef[];
   roads: RoadDef[];
   flows: FlowDef[];
@@ -101,6 +105,8 @@ export interface Road extends RoadDef {
 }
 
 export interface Flow extends FlowDef {
+  /** Resolved: never empty. */
+  worker: WorkerKind;
   /** The full walking path through all stops. */
   path: Point[];
   /** Distance along `path` at which each stop is reached. */
@@ -123,11 +129,33 @@ export interface RealmMeta {
   labels: { story: string; science: string };
 }
 
+/** An economic branch, like a production chain in Settlers: its own workers, buildings and goods. */
+export interface BranchDef {
+  id: string;
+  title: string;
+  icon: string;
+  /** The profession that works in it. */
+  worker?: WorkerKind;
+  /** What the branch does in the village. */
+  summary: string;
+  /** What it teaches. */
+  concept: string;
+  status: 'built' | 'planned';
+  /** Goods the villagers carry in it. */
+  goods: Cargo[];
+}
+
+export interface Branch extends BranchDef {
+  /** Topics (districts) that belong to it. */
+  topics: { id: string; title: string }[];
+}
+
 export interface RealmData {
   meta: RealmMeta;
   world: WorldDef;
   /** `bounds` frames a topic's buildings; used by the camera to fly to it. */
-  topics: { id: string; title: string; bounds: Bounds }[];
+  topics: { id: string; title: string; bounds: Bounds; branch?: string }[];
+  branches: Branch[];
   buildings: BuildingDef[];
   roads: Road[];
   flows: Flow[];

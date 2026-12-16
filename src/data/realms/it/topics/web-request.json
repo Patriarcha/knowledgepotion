@@ -14,7 +14,7 @@
       "info": {
         "title": "The Cottage",
         "term": "Client (browser or app)",
-        "story": "A hungry villager lives here. They write an order on a scroll and send it to the village gate. They never see the kitchen: all they want is bread.",
+        "story": "A client lives here who wants a wall built. They write an order on a scroll, \"one finished block of stone, please\", and send it to the town gate. They never see the yard or the quarry: all they want is the block.",
         "science": "The client is your browser or phone app. It creates a request (\"give me this page\") and waits for the response. It doesn't know or care how many servers are working behind the gate."
       }
     },
@@ -29,52 +29,52 @@
       "info": {
         "title": "The Town Gate",
         "term": "Load balancer",
-        "story": "The gatekeeper stands at the only entrance. Every order passes him, and he sends it to whichever bakery is less busy. If one bakery burns down, he sends everyone to the other.",
+        "story": "The gate warden stands at the only entrance. Every order passes him, and he sends it to whichever masonry yard is less busy. If one yard collapses, he sends everyone to the other.",
         "science": "A load balancer receives all incoming requests and spreads them over several servers. It also checks their health and stops sending traffic to a server that has failed, so users notice no outage. That is high availability."
       }
     },
     {
-      "id": "bakery-1",
-      "kind": "bakery",
-      "label": "Bakery 1",
+      "id": "masonry-1",
+      "kind": "masonry",
+      "label": "Mason's Yard 1",
       "at": {
         "x": 700,
         "y": 300
       },
       "info": {
-        "title": "Bakery 1",
+        "title": "Mason's Yard 1",
         "term": "Application server",
-        "story": "People order bread here. The baker doesn't grow the grain: they take an order, fetch the ingredients from the granary, bake, and hand over a finished loaf. Bakery 2 is an exact copy.",
+        "story": "People order stone here. The mason doesn't dig: he takes an order, fetches rough stone from the quarry, cuts it to shape and hands over a finished block. Yard 2 is an exact copy.",
         "science": "An application server runs the program's logic. It receives a request, asks other systems for what it needs, does the work, and returns a ready response. Running identical copies behind a load balancer is called horizontal scaling."
       }
     },
     {
-      "id": "bakery-2",
-      "kind": "bakery",
-      "label": "Bakery 2",
+      "id": "masonry-2",
+      "kind": "masonry",
+      "label": "Mason's Yard 2",
       "at": {
         "x": 700,
         "y": 560
       },
       "info": {
-        "title": "Bakery 2",
+        "title": "Mason's Yard 2",
         "term": "Application server",
-        "story": "The twin of Bakery 1: same recipes, same oven. When the village gets busy, you don't build a bigger bakery, you open another one next to it.",
+        "story": "The twin of Yard 1: same tools, same plans. When the village gets busy, you don't build a bigger yard, you open another one next to it.",
         "science": "A second copy of the same application. Because both copies are identical and keep no important data of their own, any request can go to either one, and a copy can be added or removed at any time."
       }
     },
     {
-      "id": "granary",
-      "kind": "granary",
-      "label": "Granary",
+      "id": "quarry",
+      "kind": "quarry",
+      "label": "Quarry",
       "at": {
         "x": 1000,
         "y": 470
       },
       "info": {
-        "title": "The Granary",
+        "title": "The Quarry",
         "term": "Database",
-        "story": "Both bakeries use the same granary, so every baker sees exactly the same stock. It doesn't bake and it doesn't decide anything: it stores, and hands out what is asked for.",
+        "story": "Both yards draw from the same quarry, so every mason sees exactly the same stock of rock. It doesn't cut and it doesn't decide anything: it holds the stone and hands out what is asked for.",
         "science": "Several application servers share one database, so they all see the same data. That makes the database the thing to protect most (backups, replicas) and, often, the first bottleneck when traffic grows."
       }
     }
@@ -104,7 +104,7 @@
     {
       "id": "road-gate-1",
       "from": "gate",
-      "to": "bakery-1",
+      "to": "masonry-1",
       "via": [
         {
           "x": 400,
@@ -124,7 +124,7 @@
         }
       ],
       "info": {
-        "title": "The Inner Road to Bakery 1",
+        "title": "The Inner Road to Yard 1",
         "term": "Internal network",
         "story": "Behind the gate the roads belong to the village. Strangers can't walk on them, only orders the gatekeeper has let through.",
         "science": "Between the load balancer and the application servers, traffic stays on a private internal network. The servers are not reachable from the internet directly, which makes attacks much harder."
@@ -133,7 +133,7 @@
     {
       "id": "road-gate-2",
       "from": "gate",
-      "to": "bakery-2",
+      "to": "masonry-2",
       "via": [
         {
           "x": 400,
@@ -153,7 +153,7 @@
         }
       ],
       "info": {
-        "title": "The Inner Road to Bakery 2",
+        "title": "The Inner Road to Yard 2",
         "term": "Internal network",
         "story": "The second inner road. Both inner roads start at the same gate, so the gatekeeper can send each order down either one.",
         "science": "A second path from the load balancer to a second server. If one path or server fails, traffic keeps flowing through the other."
@@ -161,8 +161,8 @@
     },
     {
       "id": "road-data-1",
-      "from": "bakery-1",
-      "to": "granary",
+      "from": "masonry-1",
+      "to": "quarry",
       "via": [
         {
           "x": 700,
@@ -182,16 +182,16 @@
         }
       ],
       "info": {
-        "title": "The Granary Road (from Bakery 1)",
+        "title": "The Quarry Road (from Yard 1)",
         "term": "Database network",
-        "story": "Only bakers walk this road, and only to the granary. The cottage villager has no business here and no way onto it.",
+        "story": "Only masons walk this road, and only to the quarry. The client at the cottage has no business here and no way onto it.",
         "science": "The database sits in its own private network segment, reachable only from the application servers. Even if someone got past the gate, they could not reach the data directly."
       }
     },
     {
       "id": "road-data-2",
-      "from": "bakery-2",
-      "to": "granary",
+      "from": "masonry-2",
+      "to": "quarry",
       "via": [
         {
           "x": 700,
@@ -211,9 +211,9 @@
         }
       ],
       "info": {
-        "title": "The Granary Road (from Bakery 2)",
+        "title": "The Quarry Road (from Yard 2)",
         "term": "Database network",
-        "story": "Bakery 2's own road to the same granary. The two roads join before the granary door, because there is only one granary to serve.",
+        "story": "Yard 2's own road to the same quarry. The two roads join before the quarry entrance, because there is only one quarry to serve.",
         "science": "Both application servers connect to the same database. That shared connection is exactly why the database can become the busiest, most critical part of the whole system."
       }
     }
@@ -224,8 +224,8 @@
       "stops": [
         "cottage",
         "gate",
-        "bakery-1",
-        "granary"
+        "masonry-1",
+        "quarry"
       ],
       "cargoForward": "request",
       "cargoBack": "data",
@@ -235,17 +235,18 @@
       "info": {
         "title": "An Order on Its Way",
         "term": "Request and response",
-        "story": "The scroll goes from the cottage to the gate, the gatekeeper sends it to a bakery, and the baker walks to the granary for flour. The sack then travels back along the same roads, and the loaf ends up at the cottage.",
+        "story": "The scroll goes from the cottage to the gate, the warden sends it to a yard, and the mason walks to the quarry for rough stone. The finished block then travels back along the same roads to the cottage.",
         "science": "A request passes through the load balancer to an application server, which queries the database. The response travels back along the same path. Every hop adds a little delay (latency), and the total is what the user feels as speed."
-      }
+      },
+      "worker": "mason"
     },
     {
       "id": "flow-order-2",
       "stops": [
         "cottage",
         "gate",
-        "bakery-2",
-        "granary"
+        "masonry-2",
+        "quarry"
       ],
       "cargoForward": "request",
       "cargoBack": "data",
@@ -256,9 +257,11 @@
       "info": {
         "title": "The Next Order",
         "term": "Request and response",
-        "story": "A second villager's order. The gatekeeper sends this one to the other bakery, so neither bakery gets overloaded while the other sits idle.",
+        "story": "A second client's order. The warden sends this one to the other yard, so neither yard gets overloaded while the other stands idle.",
         "science": "Consecutive requests are spread across servers (for example round-robin: 1, 2, 1, 2). The user can't tell which copy answered, and the load is shared."
-      }
+      },
+      "worker": "mason"
     }
-  ]
+  ],
+  "branch": "stonemasonry"
 }

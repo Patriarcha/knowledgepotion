@@ -14,7 +14,7 @@
       "info": {
         "title": "Your Cottage",
         "term": "The customer (your company)",
-        "story": "In the old days you had to build your own manor (the virtualisation district) before you could bake a single loaf. Now your cottage simply rents whatever it needs from the Royal Estate.",
+        "story": "In the old days you had to build your own manor (the virtualisation district) before you could plant a single field. Now your cottage simply rents whatever it needs from the Royal Estate.",
         "science": "Before the cloud, a company bought and ran its own servers in its own data center, with months of waiting and a large upfront cost. With the cloud it rents computing as a service and pays for what it uses."
       }
     },
@@ -29,8 +29,8 @@
       "info": {
         "title": "The Guild Hall",
         "term": "Cloud console and API (self-service)",
-        "story": "A counter with a menu of everything the Estate offers: land, furnished bakeries, ready-made bread. You pick an item, the clerk writes it down, and the order is on its way in minutes, with no meeting needed.",
-        "science": "The cloud portal, command line and API let customers order virtual machines, databases, storage and networks themselves. Tools such as Terraform do the same from code (infrastructure as code). The menu has three tiers: IaaS (rent the land), PaaS (rent a ready bakery) and SaaS (buy the bread)."
+        "story": "A counter with a menu of everything the Estate offers: bare land, ready-built farms, sacks of finished flour. You pick an item, the clerk writes it down, and the order is on its way in minutes, with no meeting needed.",
+        "science": "The cloud portal, command line and API let customers order virtual machines, databases, storage and networks themselves. Tools such as Terraform do the same from code (infrastructure as code). The menu has three tiers: IaaS (rent the land), PaaS (rent a ready-built farm) and SaaS (buy the finished flour)."
       }
     },
     {
@@ -50,31 +50,31 @@
     },
     {
       "id": "instance-1",
-      "kind": "bakery",
-      "label": "Your Bakery",
+      "kind": "farm",
+      "label": "Your Farm",
       "at": {
         "x": 1280,
         "y": 1400
       },
       "info": {
-        "title": "Your Bakery",
+        "title": "Your Farm",
         "term": "Compute instance running your application",
-        "story": "The bakery on the Estate that is yours alone. It is built from the Estate's bricks, and it bakes your bread.",
+        "story": "The farm on the Estate that is yours alone. It stands on the Estate's land, uses the Estate's water and tools, and grows your crops.",
         "science": "A virtual machine or container started in the cloud, running your own application. It was ready in minutes and you can delete it just as quickly."
       }
     },
     {
       "id": "instance-2",
-      "kind": "bakery",
-      "label": "Extra Bakery",
+      "kind": "farm",
+      "label": "Extra Farm",
       "at": {
         "x": 1530,
         "y": 1400
       },
       "info": {
-        "title": "The Extra Bakery",
+        "title": "The Extra Farm",
         "term": "Autoscaling",
-        "story": "When the queue at your bakery grows too long on market day, a second bakery opens within minutes. When the crowd goes home, it closes and the rent stops.",
+        "story": "When the harvest rush comes, the Estate lends you a second field and a second barn within minutes. When the rush is over, you hand it back and the rent stops.",
         "science": "Autoscaling adds instances when demand rises and removes them when it falls. This is elasticity: you pay for the peak only while the peak lasts, instead of owning enough servers for it all year."
       }
     },
@@ -124,7 +124,7 @@
       "info": {
         "title": "The Delivery Road",
         "term": "Provisioning",
-        "story": "Bricks, timber and workers travel from the Estate to your bakery site.",
+        "story": "Seeds, tools and workers travel from the Estate to your farm.",
         "science": "Provisioning allocates CPU, memory and storage from the provider's pool to your instance."
       }
     },
@@ -135,7 +135,7 @@
       "info": {
         "title": "The Extension Road",
         "term": "Scaling out",
-        "story": "The road to the second bakery. It is short because the Estate is close, and the Estate is quick.",
+        "story": "The road to the second farm. It is short because the Estate is close, and the Estate is quick.",
         "science": "Because capacity is already there, scaling out takes minutes, not the weeks it takes to buy and install a server."
       }
     },
@@ -189,9 +189,10 @@
       "info": {
         "title": "An Order",
         "term": "Request through the console or API",
-        "story": "\"One bakery, please, with a bigger oven.\" The clerk stamps the order and the runner goes home.",
+        "story": "\"One farm, please, with a bigger barn.\" The clerk stamps the order and the farmer goes home.",
         "science": "An order or API call: what you want, how much and where. It needs no sales call and no purchase order."
-      }
+      },
+      "worker": "farmer"
     },
     {
       "id": "flow-provision",
@@ -210,7 +211,8 @@
         "story": "The order goes to the Estate, and the Estate's runner comes back with bricks and materials for the build.",
         "science": "The control plane reserves capacity on a physical host and prepares what the new instance needs."
       },
-      "startDelayMs": 1800
+      "startDelayMs": 1800,
+      "worker": "clerk"
     },
     {
       "id": "flow-deliver",
@@ -224,12 +226,13 @@
       "speed": 105,
       "workers": 1,
       "info": {
-        "title": "Materials for Your Bakery",
+        "title": "Supplies for Your Farm",
         "term": "Instance launch",
-        "story": "The materials arrive at your bakery's site and the builder confirms them.",
+        "story": "The supplies arrive at your farm's site and the farmer checks them.",
         "science": "The instance starts from an image, attaches its disk and network, and reports that it is ready."
       },
-      "startDelayMs": 3500
+      "startDelayMs": 3500,
+      "worker": "farmer"
     },
     {
       "id": "flow-scale",
@@ -243,12 +246,13 @@
       "speed": 100,
       "workers": 1,
       "info": {
-        "title": "The Second Bakery Opens",
+        "title": "The Extra Field Opens",
         "term": "Autoscaling event",
-        "story": "A runner leaves late for the new bakery, because it opens only when it's needed. He waits at the site for a long time before heading back: the bakery will close again when the crowd goes.",
+        "story": "A farmer leaves late for the new field, because it opens only when it is needed. He waits at the site for a long time before heading back: the field will be handed back again when the rush is over.",
         "science": "Monitoring notices rising load and a scaling rule adds capacity. When load falls, the rule removes it again. The long wait stands for a temporary instance."
       },
-      "startDelayMs": 7000
+      "startDelayMs": 7000,
+      "worker": "farmer"
     },
     {
       "id": "flow-meter",
@@ -267,7 +271,9 @@
         "story": "A runner brings the tally boards from the Estate to the Counting House and returns with coins: the Estate's income.",
         "science": "Usage records flow to the billing system, which turns them into charges. The payment flows the other way."
       },
-      "startDelayMs": 4500
+      "startDelayMs": 4500,
+      "worker": "clerk"
     }
-  ]
+  ],
+  "branch": "farming"
 }

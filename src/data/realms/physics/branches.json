@@ -1,0 +1,40 @@
+{
+  "branches": [
+    {
+      "id": "forces",
+      "title": "Forces and Motion",
+      "icon": "⚙️",
+      "summary": "A catapult on the hill, a cart on a slope and a stone dropped from the tower.",
+      "concept": "Newton's laws, gravity, friction, momentum.",
+      "status": "planned",
+      "goods": []
+    },
+    {
+      "id": "energy",
+      "title": "Energy",
+      "icon": "⚡",
+      "summary": "A watermill, a windmill and an oven: energy changes form but is never lost.",
+      "concept": "Kinetic and potential energy, conservation, heat, power.",
+      "status": "planned",
+      "goods": []
+    },
+    {
+      "id": "waves",
+      "title": "Waves and Light",
+      "icon": "🌊",
+      "summary": "A bell tower sends ripples over the pond, and a lighthouse sends a beam through a lens.",
+      "concept": "Sound and light as waves; refraction and the spectrum.",
+      "status": "planned",
+      "goods": []
+    },
+    {
+      "id": "electricity",
+      "title": "Electricity and Magnetism",
+      "icon": "🧲",
+      "summary": "A smithy with a lightning rod and iron filings around a lodestone.",
+      "concept": "Charge, current, voltage, resistance, magnetic fields.",
+      "status": "planned",
+      "goods": []
+    }
+  ]
+}

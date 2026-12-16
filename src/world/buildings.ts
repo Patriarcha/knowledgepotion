@@ -564,9 +564,8 @@ function drawArchive(): Drawn {
   }
   const newest = new Graphics().roundRect(22, -84, 24, 17, 3).fill(0x6fd6c8).stroke({ width: 1.8, color: 0x1f5f58 });
 
-  root.addChild(g, chain);
   // The newest block glows: a page was just added.
-  chain.addChild(newest);
+  root.addChild(g, chain, newest);
   return {
     body: root,
     hit: new Rectangle(-96, -120, 192, 124),
@@ -694,6 +693,175 @@ function drawSignpost(): Drawn {
   return { body: root, hit: new Rectangle(-62, -156, 124, 160), width: 80 };
 }
 
+function drawMasonry(): Drawn {
+  const root = new Container();
+  const g = new Graphics();
+  g.ellipse(14, -2, 118, 20).fill({ color: 0x000000, alpha: 0.24 });
+
+  // Stone walls, laid in courses.
+  g.rect(-84, -62, 168, 62).fill(0xbdb6a6).stroke({ width: 2.2, color: OUTLINE });
+  for (let r = 0; r < 4; r++) {
+    const y = -62 + r * 15.5;
+    g.moveTo(-84, y).lineTo(84, y);
+    for (let x = -84 + (r % 2) * 14; x < 84; x += 28) g.moveTo(x, y).lineTo(x, y + 15.5);
+  }
+  g.stroke({ width: 1.2, color: 0x7d7668, alpha: 0.7 });
+
+  // Wide open front: the working yard.
+  g.roundRect(-30, -48, 60, 48, 10).fill(0x2f2a26).stroke({ width: 2.5, color: OUTLINE });
+  g.rect(-20, -16, 40, 16).fill(0xd2cdbf).stroke({ width: 1.6, color: OUTLINE }); // a block on the bench
+  g.rect(-14, -23, 28, 7).fill(0xe2ded2).stroke({ width: 1.4, color: OUTLINE });
+
+  // Slate roof.
+  g.poly([-98, -56, 98, -56, 88, -100, -88, -100]).fill(0x7e8a96).stroke({ width: 3, color: 0x38424d });
+  roofTiles(g, -56, -96, 96, -100, -86, 86, 8, 13, 0x4a5662, 0.55);
+  g.moveTo(-88, -100).lineTo(88, -100).stroke({ width: 4, color: 0x4a5662 });
+  g.rect(-90, -56, 180, 6).fill({ color: 0x000000, alpha: 0.2 });
+
+  // A pile of cut blocks on the left.
+  for (const [x, y, w] of [[-122, -8, 30], [-94, -8, 30], [-112, -22, 30], [-98, -36, 28]] as const) {
+    g.rect(x, y, w, 14).fill(0xd8d3c6).stroke({ width: 1.6, color: OUTLINE });
+    g.rect(x, y, w, 4).fill({ color: 0xffffff, alpha: 0.35 });
+  }
+
+  // A tripod crane on the right, lifting a block.
+  g.moveTo(112, -2).lineTo(124, -86).moveTo(136, -2).lineTo(124, -86).moveTo(124, -86).lineTo(124, -92);
+  g.stroke({ width: 4, color: 0x8a5a2a });
+  g.moveTo(124, -86).lineTo(124, -52).stroke({ width: 1.5, color: 0x5a4a3a });
+  g.rect(112, -52, 24, 16).fill(0xd8d3c6).stroke({ width: 1.6, color: OUTLINE });
+  g.circle(124, -90, 3.5).fill(0x4a3a2a);
+
+  root.addChild(g);
+  return { body: root, hit: new Rectangle(-124, -104, 262, 108), width: 200 };
+}
+
+function drawQuarry(): Drawn {
+  const g = new Graphics();
+  g.ellipse(14, -2, 128, 21).fill({ color: 0x000000, alpha: 0.26 });
+
+  // The rock face, lit from the upper left.
+  g.poly([-120, 0, -112, -52, -84, -92, -40, -112, 8, -100, 52, -118, 98, -84, 116, -36, 122, 0])
+    .fill(0x9a968c)
+    .stroke({ width: 2.6, color: OUTLINE });
+  g.poly([-112, -52, -84, -92, -40, -112, -34, -70, -78, -44]).fill(0xbcb8ac);
+  g.poly([8, -100, 52, -118, 60, -78, 20, -66]).fill(0xb2aea2);
+  g.poly([52, -118, 98, -84, 116, -36, 70, -50, 60, -78]).fill({ color: 0x000000, alpha: 0.2 });
+  g.poly([-34, -70, 20, -66, 28, -20, -30, -18]).fill({ color: 0x000000, alpha: 0.1 });
+  g.moveTo(-60, -80).lineTo(-52, -52).lineTo(-64, -30).moveTo(36, -96).lineTo(30, -66).lineTo(42, -40);
+  g.stroke({ width: 1.6, color: 0x6a665c, alpha: 0.8 });
+
+  // Cut steps and the working entrance with timber props.
+  g.rect(-36, 0, 72, 10).fill(0x8a867c).stroke({ width: 1.6, color: OUTLINE });
+  g.roundRect(-24, -52, 48, 52, 6).fill(0x2b2420).stroke({ width: 2.5, color: OUTLINE });
+  g.rect(-30, -54, 6, 54).fill(0x8a5a2a).stroke({ width: 1.6, color: OUTLINE });
+  g.rect(24, -54, 6, 54).fill(0x8a5a2a).stroke({ width: 1.6, color: OUTLINE });
+  g.rect(-34, -60, 68, 8).fill(0x9a6a35).stroke({ width: 1.8, color: OUTLINE });
+  g.rect(-14, -20, 28, 20).fill(0xd2cdbf).stroke({ width: 1.4, color: OUTLINE }); // a block ready to go
+
+  // Stacked blocks and a hand cart of rubble.
+  for (const [x, y] of [[62, -12], [84, -12], [72, -26]] as const) {
+    g.rect(x, y, 24, 14).fill(0xd8d3c6).stroke({ width: 1.6, color: OUTLINE });
+    g.rect(x, y, 24, 4).fill({ color: 0xffffff, alpha: 0.35 });
+  }
+  g.rect(-102, -16, 30, 12).fill(0x8a5a2a).stroke({ width: 1.8, color: OUTLINE });
+  for (const [x, y, r] of [[-96, -19, 5], [-86, -20, 6], [-77, -18, 4]] as const) g.circle(x, y, r).fill(0xa8a498).stroke({ width: 1.2, color: OUTLINE });
+  g.circle(-94, -2, 5).fill(0x4a3220).stroke({ width: 1.2, color: OUTLINE });
+  g.circle(-80, -2, 5).fill(0x4a3220).stroke({ width: 1.2, color: OUTLINE });
+
+  return { body: g, hit: new Rectangle(-124, -120, 250, 124), width: 220 };
+}
+
+function drawMine(): Drawn {
+  const root = new Container();
+  const g = new Graphics();
+  g.ellipse(14, -2, 112, 20).fill({ color: 0x000000, alpha: 0.26 });
+
+  // A brown hill with gold flecks.
+  g.poly([-104, 0, -96, -46, -62, -82, -16, -94, 36, -88, 78, -66, 102, -30, 108, 0])
+    .fill(0x7b6a5e)
+    .stroke({ width: 2.6, color: OUTLINE });
+  g.poly([-96, -46, -62, -82, -16, -94, -12, -62, -58, -40]).fill(0x998576);
+  g.poly([36, -88, 78, -66, 102, -30, 60, -40]).fill({ color: 0x000000, alpha: 0.22 });
+  for (const [x, y] of [[-70, -60], [-40, -78], [-62, -36], [48, -66], [74, -44], [20, -80], [-20, -50], [60, -24]] as const) {
+    g.circle(x, y, 2.6).fill(0xf0c84a);
+    g.circle(x - 0.8, y - 0.8, 0.9).fill(0xfff3b0);
+  }
+
+  // The tunnel mouth in a timber frame.
+  g.roundRect(-26, -54, 52, 54, 12).fill(0x1c1714).stroke({ width: 2.5, color: OUTLINE });
+  g.rect(-32, -56, 7, 56).fill(0x8a5a2a).stroke({ width: 1.6, color: OUTLINE });
+  g.rect(25, -56, 7, 56).fill(0x8a5a2a).stroke({ width: 1.6, color: OUTLINE });
+  g.rect(-36, -64, 72, 9).fill(0x9a6a35).stroke({ width: 1.8, color: OUTLINE });
+
+  // Rails running out of the tunnel, and an ore cart.
+  g.moveTo(-10, -6).lineTo(-22, 16).moveTo(10, -6).lineTo(22, 16).stroke({ width: 2.2, color: 0x6a6f76 });
+  for (const y of [-2, 4, 10]) g.moveTo(-9 - (y + 2) * 0.5, y).lineTo(9 + (y + 2) * 0.5, y).stroke({ width: 2.4, color: 0x7a4a24 });
+  g.poly([-70, -4, -46, -4, -42, -22, -74, -22]).fill(0x6a6f76).stroke({ width: 1.8, color: OUTLINE });
+  for (const [x, y, r] of [[-66, -24, 4], [-58, -27, 5], [-50, -24, 4]] as const) g.circle(x, y, r).fill(0xf0c84a).stroke({ width: 1.1, color: 0x8a6a10 });
+  g.circle(-64, -2, 4.5).fill(0x3a3a3a);
+  g.circle(-52, -2, 4.5).fill(0x3a3a3a);
+
+  // A wooden head frame with a wheel on top of the hill.
+  g.moveTo(64, -70).lineTo(76, -128).moveTo(92, -64).lineTo(76, -128).moveTo(66, -96).lineTo(90, -96);
+  g.stroke({ width: 4, color: 0x8a5a2a });
+  g.circle(76, -128, 8).fill(0x5a4a3a).stroke({ width: 2, color: OUTLINE });
+  g.circle(76, -128, 2.6).fill(0xc9ced4);
+
+  // A lantern by the entrance that flickers.
+  const lamp = new Graphics();
+  lamp.circle(0, 0, 14).fill({ color: 0xffd36a, alpha: 0.3 });
+  lamp.roundRect(-4, -5, 8, 10, 2).fill(0xffe9a0).stroke({ width: 1.5, color: OUTLINE });
+  lamp.position.set(42, -34);
+  g.moveTo(42, -56).lineTo(42, -40).stroke({ width: 1.6, color: OUTLINE });
+
+  root.addChild(g, lamp);
+  return {
+    body: root,
+    hit: new Rectangle(-108, -138, 220, 144),
+    width: 200,
+    animate: (t) => {
+      lamp.alpha = 0.78 + 0.22 * Math.sin(t * 7) * Math.sin(t * 2.3);
+    },
+  };
+}
+
+function drawFarm(): Drawn {
+  const g = new Graphics();
+  g.ellipse(14, -2, 122, 20).fill({ color: 0x000000, alpha: 0.24 });
+
+  // Crop rows on the left.
+  g.poly([-128, 0, -62, 0, -58, -22, -118, -22]).fill(0x6b4a2b).stroke({ width: 1.6, color: OUTLINE });
+  for (let i = 0; i < 4; i++) {
+    const y = -4 - i * 5;
+    for (let x = -120 + i * 2; x < -64; x += 9) g.moveTo(x, y).lineTo(x - 1, y - 6).moveTo(x, y).lineTo(x + 3, y - 5).stroke({ width: 2, color: 0x6aa84f });
+  }
+
+  // The red barn.
+  g.rect(-50, -66, 124, 66).fill(0xb5432f).stroke({ width: 2.2, color: OUTLINE });
+  for (let x = -50 + 12; x < 74; x += 12) g.moveTo(x, -66).lineTo(x, 0);
+  g.stroke({ width: 1.2, color: 0x7a2a1c, alpha: 0.55 });
+  g.rect(-50, -66, 124, 3).fill(0xfdf6e3);
+  g.rect(-22, -50, 52, 50).fill(0x8a2f1f).stroke({ width: 2.4, color: OUTLINE });
+  g.moveTo(-22, -50).lineTo(30, 0).moveTo(30, -50).lineTo(-22, 0).moveTo(4, -50).lineTo(4, 0);
+  g.stroke({ width: 2.4, color: 0xfdf6e3 });
+  g.rect(-22, -50, 52, 50).stroke({ width: 3, color: 0xfdf6e3 });
+
+  // Gambrel roof and a hay loft hatch.
+  g.poly([-58, -62, 82, -62, 64, -90, 48, -108, -32, -108, -48, -90]).fill(0x5d4a40).stroke({ width: 3, color: 0x2a1f1a });
+  roofTiles(g, -62, -58, 82, -90, -48, 64, 8, 13, 0x2e2420, 0.6);
+  g.rect(-8, -102, 24, 18).fill(0x3a2a22).stroke({ width: 2, color: OUTLINE });
+  g.moveTo(-8, -84).lineTo(16, -102).stroke({ width: 1.6, color: 0xfdf6e3 });
+  g.rect(-52, -62, 130, 6).fill({ color: 0x000000, alpha: 0.2 });
+
+  // A haystack, and a fence.
+  g.ellipse(96, -12, 22, 16).fill(0xe3c96a).stroke({ width: 2, color: OUTLINE });
+  g.ellipse(92, -20, 12, 8).fill(0xf0dc88);
+  for (const x of [-132, -104, -76]) g.rect(x, -30, 4, 30).fill(0x9a6a35);
+  g.moveTo(-132, -24).lineTo(-60, -24).moveTo(-132, -14).lineTo(-60, -14).stroke({ width: 2.2, color: 0x9a6a35 });
+
+  return { body: g, hit: new Rectangle(-134, -110, 262, 114), width: 210 };
+}
+
 /** One drawing function per building kind (see registry.ts). */
 const DRAW: Record<BuildingKind, () => Drawn> = {
   bakery: drawBakery,
@@ -711,6 +879,10 @@ const DRAW: Record<BuildingKind, () => Drawn> = {
   estate: drawEstate,
   guildhall: drawGuildHall,
   signpost: drawSignpost,
+  masonry: drawMasonry,
+  quarry: drawQuarry,
+  mine: drawMine,
+  farm: drawFarm,
 };
 
 // One light for all buildings.

@@ -2,11 +2,12 @@
 // topics/*.json), checks them, and turns each into a RealmData the engine can
 // draw: roads and walking paths are resolved to coordinates here.
 
-import type { Bounds, BuildingDef, Flow, Point, RealmData, RealmMeta, Road, TopicDef } from '../types';
-import { parseRealm, parseTopic, parseWorld } from './validate';
+import type { BranchDef, Bounds, BuildingDef, Flow, Point, RealmData, RealmMeta, Road, TopicDef } from '../types';
+import { parseBranches, parseRealm, parseTopic, parseWorld } from './validate';
 
 const realmFiles = import.meta.glob('./realms/*/realm.json', { eager: true, import: 'default' }) as Record<string, unknown>;
 const worldFiles = import.meta.glob('./realms/*/world.json', { eager: true, import: 'default' }) as Record<string, unknown>;
+const branchFiles = import.meta.glob('./realms/*/branches.json', { eager: true, import: 'default' }) as Record<string, unknown>;
 const topicFiles = import.meta.glob('./realms/*/topics/*.json', { eager: true, import: 'default' }) as Record<string, unknown>;
 
 function polylineLength(pts: Point[]): number {
@@ -84,15 +85,29 @@ export function loadRealms(): RealmData[] {
       .map((p) => parseTopic(topicFiles[p], p.replace('./', '')));
     if (topicRaws.length === 0) fail(`realms/${dir}`, 'needs at least one file in topics/');
 
-    realms.push(buildRealm(meta, parseWorld(worldRaw, `realms/${dir}/world.json`), topicRaws));
+    const branchRaw = branchFiles[`./realms/${dir}/branches.json`];
+    const branches = branchRaw === undefined ? [] : parseBranches(branchRaw, `realms/${dir}/branches.json`);
+
+    realms.push(buildRealm(meta, parseWorld(worldRaw, `realms/${dir}/world.json`), topicRaws, branches));
   }
 
   if (realms.length === 0) fail('src/data/realms', 'no realm folders found');
   return realms.sort((a, b) => a.meta.order - b.meta.order);
 }
 
-function buildRealm(meta: RealmMeta, world: RealmData['world'], parsed: TopicDef[]): RealmData {
+function buildRealm(meta: RealmMeta, world: RealmData['world'], parsed: TopicDef[], branchDefs: BranchDef[]): RealmData {
   const topics: TopicDef[] = [...parsed].sort((a, b) => a.order - b.order); // stable: equal orders keep their file-name order
+
+  // Every topic's branch must exist; a built branch needs at least one topic.
+  const branchIds = new Set(branchDefs.map((b) => b.id));
+  for (const t of topics) {
+    if (t.branch !== undefined && !branchIds.has(t.branch)) fail(`topic "${t.id}"`, `branch "${t.branch}" is not in branches.json`);
+  }
+  const branches = branchDefs.map((b) => ({ ...b, topics: topics.filter((t) => t.branch === b.id).map((t) => ({ id: t.id, title: t.title })) }));
+  for (const b of branches) {
+    if (b.status === 'built' && b.topics.length === 0) fail(`branch "${b.id}"`, 'is "built" but no topic uses it');
+  }
+  const workerOf = new Map(topics.map((t) => [t.id, branchDefs.find((b) => b.id === t.branch)?.worker]));
 
   // Merge all topics. Ids are shared by buildings, roads and flows (the click
   // selection uses them), so they must be unique across everything.
@@ -105,14 +120,14 @@ function buildRealm(meta: RealmMeta, world: RealmData['world'], parsed: TopicDef
 
   const buildings: BuildingDef[] = [];
   const roadDefs: TopicDef['roads'] = [];
-  const flowDefs: TopicDef['flows'] = [];
+  const flowDefs: (TopicDef['flows'][number] & { topicId: string })[] = [];
   for (const t of topics) {
     for (const b of t.buildings) claim(b.id, `building in topic "${t.id}"`);
     for (const r of t.roads) claim(r.id, `road in topic "${t.id}"`);
     for (const f of t.flows) claim(f.id, `flow in topic "${t.id}"`);
     buildings.push(...t.buildings);
     roadDefs.push(...t.roads);
-    flowDefs.push(...t.flows);
+    flowDefs.push(...t.flows.map((f) => ({ ...f, topicId: t.id })));
   }
 
   const byId = new Map(buildings.map((b) => [b.id, b]));
@@ -162,7 +177,7 @@ function buildRealm(meta: RealmMeta, world: RealmData['world'], parsed: TopicDef
       }
       stopAt.push(polylineLength(path));
     }
-    return { ...f, path, stopAt };
+    return { ...f, worker: f.worker ?? workerOf.get(f.topicId) ?? 'citizen', path, stopAt };
   });
 
   // Frame of each topic: its buildings plus room for the sprites, which rise
@@ -182,7 +197,8 @@ function buildRealm(meta: RealmMeta, world: RealmData['world'], parsed: TopicDef
   return {
     meta,
     world,
-    topics: topics.map((t) => ({ id: t.id, title: t.title, bounds: frame(t) })),
+    topics: topics.map((t) => ({ id: t.id, title: t.title, bounds: frame(t), branch: t.branch })),
+    branches,
     buildings,
     roads,
     flows,

@@ -1,0 +1,40 @@
+{
+  "branches": [
+    {
+      "id": "solar",
+      "title": "The Solar System",
+      "icon": "☀️",
+      "summary": "A sundial with eight paths circling it, each at its own pace.",
+      "concept": "The Sun and planets, orbits, Kepler's laws, moons and seasons.",
+      "status": "planned",
+      "goods": []
+    },
+    {
+      "id": "stars",
+      "title": "The Life of a Star",
+      "icon": "🌟",
+      "summary": "A bonfire that is lit, burns for ages, then swells and collapses.",
+      "concept": "Stellar birth, fusion, red giants, supernovae.",
+      "status": "planned",
+      "goods": []
+    },
+    {
+      "id": "galaxies",
+      "title": "Galaxies",
+      "icon": "🌌",
+      "summary": "A spiral of villages around a bright market town, all turning slowly.",
+      "concept": "Galaxies, the Milky Way, dark matter, the expanding universe.",
+      "status": "planned",
+      "goods": []
+    },
+    {
+      "id": "gravity",
+      "title": "Gravity and Black Holes",
+      "icon": "🕳️",
+      "summary": "A whirlpool in the pond: things circle it, spiral in and never return.",
+      "concept": "Curved spacetime, orbits, escape velocity, event horizons.",
+      "status": "planned",
+      "goods": []
+    }
+  ]
+}

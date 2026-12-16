@@ -44,7 +44,7 @@
       "info": {
         "title": "Guest House 1",
         "term": "Virtual machine: database server",
-        "story": "A guest house with its own front door, rooms, furniture and house rules. The guest believes they own the whole manor, but they only get the share the steward gave them. The Granary from the first district stands here: follow the long road to see.",
+        "story": "A guest house with its own front door, rooms, furniture and house rules. The guest believes they own the whole manor, but they only get the share the steward gave them. The Quarry from the first district stands here: follow the long road to see.",
         "science": "A virtual machine is a complete computer made of software, with its own operating system and applications. It doesn't know it shares hardware. The database server from the first district is very often exactly this: a VM."
       }
     },
@@ -166,7 +166,7 @@
     },
     {
       "id": "road-link",
-      "from": "granary",
+      "from": "quarry",
       "to": "guesthouse-1",
       "via": [
         {
@@ -185,7 +185,7 @@
       "info": {
         "title": "The Road Between the Districts",
         "term": "Everything is connected",
-        "story": "The village and the estate are not two places. This road leads from the granary you know to the guest house where it really stands.",
+        "story": "The village and the estate are not two places. This road leads from the quarry you know to the guest house where it really stands.",
         "science": "The database from the web request story runs in a virtual machine on a physical server. Every topic in this village sits on top of the one below: applications on virtual machines, virtual machines on hosts, hosts in data centers."
       }
     }
@@ -205,9 +205,10 @@
       "info": {
         "title": "Supplies for the Steward",
         "term": "Hardware resources",
-        "story": "Bricks, timber and flour travel from the manor to the steward, who divides them between the guest houses.",
+        "story": "Bricks, timber and mortar travel from the manor to the steward, who divides them between the guest houses.",
         "science": "CPU cores, memory and storage come from the physical server. The hypervisor hands out shares of them to the virtual machines. This is called allocation, or provisioning."
-      }
+      },
+      "worker": "builder"
     },
     {
       "id": "flow-slices",
@@ -228,7 +229,9 @@
         "term": "CPU scheduling (time slicing)",
         "story": "The steward walks from house to house giving each a slice of working time, a few moments each, and then starts over. It happens so fast that every guest feels they have the whole manor to themselves.",
         "science": "The hypervisor gives each VM a slice of CPU time in turn. Switching is so fast that every VM seems to run continuously. If the VMs ask for more than the host has, they wait their turn: that is overcommitment."
-      }
+      },
+      "worker": "builder"
     }
-  ]
+  ],
+  "branch": "construction"
 }
