@@ -1,6 +1,6 @@
-import type { BuildingKind, Cargo } from './registry';
+import type { BuildingKind, Cargo, GroundTheme } from './registry';
 
-export type { BuildingKind, Cargo };
+export type { BuildingKind, Cargo, GroundTheme };
 
 export interface Point {
   x: number;
@@ -10,16 +10,16 @@ export interface Point {
 /** What the speech bubble shows when something is clicked. */
 export interface Info {
   title: string;
-  /** The real IT term this thing stands for. */
-  itTerm: string;
-  /** The explanation in village language. */
-  village: string;
-  /** The same thing in IT language. */
-  it: string;
+  /** The real term this thing stands for (shown as a chip). */
+  term: string;
+  /** The explanation as a story, in the realm's picture language. */
+  story: string;
+  /** The same thing in the language of the science. */
+  science: string;
 }
 
 // ---------------------------------------------------------------------------
-// Shapes of the JSON files (src/data/world.json and src/data/topics/*.json)
+// Shapes of the JSON files (src/data/realms/<realm>/realm.json, world.json and topics/*.json)
 // ---------------------------------------------------------------------------
 
 export interface Pond {
@@ -107,7 +107,24 @@ export interface Flow extends FlowDef {
   stopAt: number[];
 }
 
-export interface Village {
+/** A realm is one science with its own look: IT, physics, cosmos, biology... */
+export interface RealmMeta {
+  /** Must equal the name of its folder. */
+  id: string;
+  title: string;
+  /** Position in the top menu (lowest first). The first realm is where the app opens. */
+  order: number;
+  icon: string;
+  /** "#rrggbb": colours the menu and the transition. */
+  accent: string;
+  tagline: string;
+  theme: { ground: GroundTheme; background: string };
+  /** Headings in the speech bubble. */
+  labels: { story: string; science: string };
+}
+
+export interface RealmData {
+  meta: RealmMeta;
   world: WorldDef;
   /** `bounds` frames a topic's buildings; used by the camera to fly to it. */
   topics: { id: string; title: string; bounds: Bounds }[];

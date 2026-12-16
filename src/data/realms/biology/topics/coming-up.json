@@ -1,0 +1,84 @@
+{
+  "id": "biology-coming-up",
+  "order": 1,
+  "title": "Coming up",
+  "buildings": [
+    {
+      "id": "biology-welcome",
+      "kind": "signpost",
+      "label": "Welcome to the Cell City",
+      "at": {
+        "x": 1000,
+        "y": 520
+      },
+      "info": {
+        "title": "Welcome to the Cell City",
+        "term": "Realm: Biology",
+        "story": "Every living thing is made of towns like this one. The nucleus is the town hall, the mitochondria are the power stations, and tiny couriers run between them all day.",
+        "science": "Cell biology is the base of biology: nearly everything an organism does is done by cells following instructions stored in DNA."
+      }
+    },
+    {
+      "id": "biology-plan-1",
+      "kind": "signpost",
+      "label": "The Cell",
+      "at": {
+        "x": 580,
+        "y": 800
+      },
+      "info": {
+        "title": "The Cell",
+        "term": "Planned chapter",
+        "story": "A walled town with gates that choose who enters, a town hall, power houses, bakeries and a post office.",
+        "science": "Membrane, nucleus, mitochondria, ribosomes, endoplasmic reticulum, Golgi apparatus and lysosomes."
+      }
+    },
+    {
+      "id": "biology-plan-2",
+      "kind": "signpost",
+      "label": "From DNA to Protein",
+      "at": {
+        "x": 860,
+        "y": 880
+      },
+      "info": {
+        "title": "From DNA to Protein",
+        "term": "Planned chapter",
+        "story": "The town hall keeps one precious book. A clerk copies a page and carries it to the bakeries, which bake exactly what the page says.",
+        "science": "DNA, transcription, mRNA, translation, ribosomes, proteins, genes and mutations."
+      }
+    },
+    {
+      "id": "biology-plan-3",
+      "kind": "signpost",
+      "label": "The Energy of Life",
+      "at": {
+        "x": 1140,
+        "y": 880
+      },
+      "info": {
+        "title": "The Energy of Life",
+        "term": "Planned chapter",
+        "story": "Sunlight in the leaf kitchens makes sugar. The power stations burn it little by little into coins that everyone can spend.",
+        "science": "Photosynthesis, cellular respiration and ATP."
+      }
+    },
+    {
+      "id": "biology-plan-4",
+      "kind": "signpost",
+      "label": "Defence and Immunity",
+      "at": {
+        "x": 1420,
+        "y": 800
+      },
+      "info": {
+        "title": "Defence and Immunity",
+        "term": "Planned chapter",
+        "story": "Guards patrol the roads, check every stranger's badge and remember the faces of past invaders.",
+        "science": "Pathogens, white blood cells, antibodies, vaccines and immune memory."
+      }
+    }
+  ],
+  "roads": [],
+  "flows": []
+}

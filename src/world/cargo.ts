@@ -7,6 +7,12 @@ export const CARGO_LABEL: Record<Cargo, string> = {
   data: 'response',
   cpu: 'CPU time',
   resources: 'resources',
+  event: 'event',
+  ack: 'received',
+  tx: 'transaction',
+  block: 'block',
+  coin: 'payment',
+  usage: 'usage',
 };
 
 /** What the villager holds. Drawn around (0, 0) = the middle of the item. */
@@ -40,6 +46,42 @@ export function drawCargo(kind: Cargo): Graphics {
         g.rect(x, y, 9, 5).fill(0xb5533c).stroke({ width: 1.2, color: 0x6b2a1d });
       }
       break;
+    case 'event':
+      // A sealed envelope with a blue-and-gold seal: "something happened".
+      g.roundRect(-10, -7, 20, 14, 2).fill(0xfdf6e3).stroke({ width: 1.8, color: 0x6a5a3a });
+      g.moveTo(-10, -7).lineTo(0, 1).lineTo(10, -7).stroke({ width: 1.4, color: 0x6a5a3a });
+      g.circle(0, 1, 3.6).fill(0x2f6fb5).stroke({ width: 1, color: 0xe8c15a });
+      break;
+    case 'ack':
+      // A small slip with a green tick: "received".
+      g.roundRect(-8, -8, 16, 16, 2.5).fill(0xf4fbe9).stroke({ width: 1.8, color: 0x4a7a3a });
+      g.moveTo(-4, 0).lineTo(-1, 3.5).lineTo(5, -4).stroke({ width: 2.4, color: 0x2f8f3a, cap: 'round', join: 'round' });
+      break;
+    case 'tx':
+      // A signed note with a coin: "Alice pays Bob".
+      g.roundRect(-10, -8, 20, 16, 2).fill(0xfff4d6).stroke({ width: 1.8, color: 0x7a5a30 });
+      g.circle(-3, -1, 4).fill(0xe8c15a).stroke({ width: 1.2, color: 0x7a5a1f });
+      g.moveTo(1, 4).quadraticCurveTo(4, 0, 6, 4).quadraticCurveTo(7, 6, 9, 3).stroke({ width: 1.3, color: 0x2f6fb5 });
+      break;
+    case 'block':
+      // A sealed ledger page-book with a chain link: a block.
+      g.roundRect(-10, -7, 20, 15, 2).fill(0x3aa59a).stroke({ width: 1.8, color: 0x1f5f58 });
+      g.rect(-7, -4, 14, 3).fill(0xdff5f1);
+      g.rect(-7, 1, 9, 3).fill(0xdff5f1);
+      g.circle(6, 4, 3).fill(0xc0392b).stroke({ width: 1, color: 0x5c1d12 });
+      g.roundRect(-5, -13, 10, 6, 3).stroke({ width: 1.8, color: 0x6a7a80 });
+      break;
+    case 'coin':
+      // A gold coin: payment.
+      g.circle(0, 0, 9).fill(0xe8c15a).stroke({ width: 1.8, color: 0x7a5a1f });
+      g.circle(0, 0, 5.5).stroke({ width: 1.3, color: 0xb88a2a });
+      g.moveTo(-2, 3).lineTo(0, -3).lineTo(2, 3).stroke({ width: 1.3, color: 0xb88a2a });
+      break;
+    case 'usage':
+      // A tally board: how much was used.
+      g.roundRect(-10, -9, 20, 18, 2).fill(0xd9b87a).stroke({ width: 1.8, color: 0x6b4a2a });
+      for (const x of [-6, -2, 2, 6]) g.moveTo(x, -5).lineTo(x, 3).stroke({ width: 1.5, color: 0x3d2a18 });
+      g.moveTo(-8, 4).lineTo(8, -4).stroke({ width: 1.3, color: 0x3d2a18 });
   }
   return g;
 }

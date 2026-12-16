@@ -1,8 +1,8 @@
 // Small hand-written validators for the JSON files. Every error says which file
 // and which field is wrong, so a typo in a topic is easy to find.
 
-import { BUILDING_KINDS, CARGO_KINDS } from '../registry';
-import type { BuildingDef, FlowDef, Info, Point, Pond, RoadDef, TopicDef, WorldDef } from '../types';
+import { BUILDING_KINDS, CARGO_KINDS, GROUND_THEMES } from '../registry';
+import type { BuildingDef, FlowDef, Info, Point, Pond, RealmMeta, RoadDef, TopicDef, WorldDef } from '../types';
 
 type Obj = Record<string, unknown>;
 
@@ -50,9 +50,31 @@ function info(v: unknown, where: string): Info {
   const o = obj(v, where);
   return {
     title: str(o, 'title', where),
-    itTerm: str(o, 'itTerm', where),
-    village: str(o, 'village', where),
-    it: str(o, 'it', where),
+    term: str(o, 'term', where),
+    story: str(o, 'story', where),
+    science: str(o, 'science', where),
+  };
+}
+
+function color(o: Obj, key: string, where: string): string {
+  const v = o[key];
+  if (typeof v !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(v)) fail(`${where}.${key}`, 'expected a colour like "#2d5a27"');
+  return v;
+}
+
+export function parseRealm(raw: unknown, file: string): RealmMeta {
+  const o = obj(raw, file);
+  const theme = obj(o.theme, `${file}.theme`);
+  const labels = obj(o.labels, `${file}.labels`);
+  return {
+    id: str(o, 'id', file),
+    title: str(o, 'title', file),
+    order: num(o, 'order', file, 0, 1000, 100),
+    icon: str(o, 'icon', file),
+    accent: color(o, 'accent', file),
+    tagline: str(o, 'tagline', file),
+    theme: { ground: oneOf(theme, 'ground', `${file}.theme`, GROUND_THEMES, 'meadow'), background: color(theme, 'background', `${file}.theme`) },
+    labels: { story: str(labels, 'story', `${file}.labels`), science: str(labels, 'science', `${file}.labels`) },
   };
 }
 

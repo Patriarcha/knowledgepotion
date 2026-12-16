@@ -1,0 +1,16 @@
+{
+  "id": "biology",
+  "title": "Biology",
+  "order": 4,
+  "icon": "🧬",
+  "accent": "#35b58a",
+  "tagline": "The living cell as a busy little town.",
+  "theme": {
+    "ground": "cell",
+    "background": "#2a7a78"
+  },
+  "labels": {
+    "story": "In the cell",
+    "science": "In biology"
+  }
+}

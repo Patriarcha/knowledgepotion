@@ -3,14 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Knowledge Potion Village</title>
+    <title>Knowledge Potion</title>
   </head>
   <body>
-    <header class="hud">
-      <h1>Knowledge Potion Village</h1>
-      <p>Drag to move, scroll to zoom. Click a building, a road or a villager.</p>
-      <nav id="topics" class="topics" aria-label="Districts"></nav>
+    <header class="topbar">
+      <div class="brand">&#x2697; Knowledge Potion</div>
+      <nav id="realms" class="realms" aria-label="Realms"></nav>
     </header>
+    <aside class="hud">
+      <div class="hud-body">
+        <h1 id="realm-title"></h1>
+        <p id="realm-tagline" class="tagline"></p>
+        <p class="hint">Drag to move, scroll to zoom. Click a building, a road or a villager. <span id="realm-keys"></span></p>
+        <nav id="topics" class="topics" aria-label="Districts"></nav>
+      </div>
+    </aside>
     <div class="zoom-controls">
       <button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in">+</button>
       <button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out">&minus;</button>

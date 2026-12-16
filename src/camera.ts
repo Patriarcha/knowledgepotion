@@ -43,6 +43,9 @@ export class Camera {
   /** True once the pointer has moved far enough to count as a drag, until the next press. Taps check this. */
   dragged = false;
 
+  /** A realm that is not on screen must not react to the pointer. */
+  enabled = true;
+
   constructor(
     private canvas: HTMLCanvasElement,
     private world: Container,
@@ -223,6 +226,7 @@ export class Camera {
     c.style.touchAction = 'none';
 
     c.addEventListener('pointerdown', (e) => {
+      if (!this.enabled) return;
       this.pointers.set(e.pointerId, this.local(e));
       this.vx = this.vy = 0;
       if (this.pointers.size === 1) {
@@ -236,6 +240,7 @@ export class Camera {
     });
 
     window.addEventListener('pointermove', (e) => {
+      if (!this.enabled) return;
       const prev = this.pointers.get(e.pointerId);
       if (!prev) return;
       const p = this.local(e);
@@ -281,6 +286,7 @@ export class Camera {
       'wheel',
       (e) => {
         e.preventDefault();
+        if (!this.enabled) return;
         let dy = e.deltaY;
         if (e.deltaMode === 1) dy *= 16;
         else if (e.deltaMode === 2) dy *= 100;

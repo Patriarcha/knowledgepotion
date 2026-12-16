@@ -1,0 +1,248 @@
+{
+  "id": "blockchain",
+  "order": 4,
+  "title": "Blockchain",
+  "buildings": [
+    {
+      "id": "wallet",
+      "kind": "cottage",
+      "label": "Alice's Cottage",
+      "at": {
+        "x": 2500,
+        "y": 560
+      },
+      "info": {
+        "title": "Alice's Cottage",
+        "term": "Wallet (a user with a key pair)",
+        "story": "Alice owns a seal ring that only she has. Every note she writes carries its stamp. Anyone can check that the stamp is genuine, but nobody can copy the ring, so nobody can write a note in her name.",
+        "science": "A wallet holds a private key (the ring) and the matching public key (the way to check the stamp). Signing a transaction proves it came from the owner without revealing the private key. This is public-key cryptography."
+      }
+    },
+    {
+      "id": "hall",
+      "kind": "hall",
+      "label": "Notice Hall",
+      "at": {
+        "x": 2800,
+        "y": 560
+      },
+      "info": {
+        "title": "The Notice Hall",
+        "term": "Mempool (pending transactions)",
+        "story": "Notes that are not yet written into the ledger are pinned on the board. Anyone may read them, and any scribe may pick some up. A note stays pinned until a scribe writes it into a page.",
+        "science": "Valid transactions wait in a pool, called the mempool, until a miner or validator includes them in a block. Fees give the scribes a reason to pick one note before another."
+      }
+    },
+    {
+      "id": "scribes",
+      "kind": "workshop",
+      "label": "Scribes' Workshop",
+      "at": {
+        "x": 3100,
+        "y": 560
+      },
+      "info": {
+        "title": "The Scribes' Workshop",
+        "term": "Miner or validator",
+        "story": "The scribes copy a handful of notes onto one page. Then they must find a special seal number that makes the page's fingerprint start with zeroes. The only way is to try numbers again and again. Whoever finds it first shows the page to everyone.",
+        "science": "In proof of work, miners hash the block again and again with different numbers (nonces): hard to find, trivial to check. Newer chains use proof of stake instead, where validators are chosen by the deposit they have locked up. Each block also contains the hash of the previous one, which is what makes it a chain."
+      }
+    },
+    {
+      "id": "archive-1",
+      "kind": "archive",
+      "label": "Archive of Ashford",
+      "at": {
+        "x": 2650,
+        "y": 900
+      },
+      "info": {
+        "title": "The Archive of Ashford",
+        "term": "Node: a full copy of the ledger",
+        "story": "A town archive keeps every page ever written, in order. Nobody owns the ledger: many archives each keep an identical copy, and each one checks every new page itself.",
+        "science": "A node stores the whole blockchain and independently validates each new block against the rules. Anyone can run one. There is no central server to attack, to shut down or to trust."
+      }
+    },
+    {
+      "id": "archive-2",
+      "kind": "archive",
+      "label": "Archive of Brookfield",
+      "at": {
+        "x": 2900,
+        "y": 900
+      },
+      "info": {
+        "title": "The Archive of Brookfield",
+        "term": "Node: consensus",
+        "story": "Suppose a clerk here secretly changes an old page to give himself more money. The page's fingerprint changes, so every later page, which quotes it, stops matching. The other archives simply reject his copy.",
+        "science": "Changing an old block changes its hash and breaks every block after it. To succeed, an attacker would have to redo all the work and also outrun the honest majority. The nodes agree on one history by following the rules, which is called consensus. This is why records on a blockchain are called immutable."
+      }
+    },
+    {
+      "id": "archive-3",
+      "kind": "archive",
+      "label": "Archive of Cedarhill",
+      "at": {
+        "x": 3150,
+        "y": 900
+      },
+      "info": {
+        "title": "The Archive of Cedarhill",
+        "term": "Node: replication",
+        "story": "The last archive on the road. When it receives the new page it checks the seal, checks that every note is properly stamped and then adds the page to its own book. The glowing block on the front is the newest one.",
+        "science": "Every node ends up with the same chain, so the data survives even if some nodes fail. The price is that everything is stored many times and every block must be verified by everybody, which makes blockchains slower and more expensive than an ordinary database."
+      }
+    }
+  ],
+  "roads": [
+    {
+      "id": "road-submit",
+      "from": "wallet",
+      "to": "hall",
+      "info": {
+        "title": "The Courier Road",
+        "term": "Broadcasting a transaction",
+        "story": "Alice's runner takes the stamped note to the hall. He doesn't need to know which scribe will write it down.",
+        "science": "A wallet sends the signed transaction to a few nodes, which pass it on to the rest of the network (gossip). Nobody needs to be trusted with the money, only with passing the message."
+      }
+    },
+    {
+      "id": "road-pool",
+      "from": "hall",
+      "to": "scribes",
+      "info": {
+        "title": "The Collection Road",
+        "term": "Block building",
+        "story": "The scribes walk here to pick up the notes waiting on the board.",
+        "science": "Miners and validators read the mempool, check the transactions and choose which ones go into the next block."
+      }
+    },
+    {
+      "id": "road-broadcast",
+      "from": "scribes",
+      "to": "archive-3",
+      "info": {
+        "title": "The Great Loop",
+        "term": "Broadcasting a block",
+        "story": "The long way round to the archives. As soon as a page is sealed, it is carried to the archives.",
+        "science": "A finished block is broadcast to the peer-to-peer network. Every node that receives it verifies it before passing it on."
+      },
+      "via": [
+        {
+          "x": 3300,
+          "y": 560
+        },
+        {
+          "x": 3300,
+          "y": 970
+        },
+        {
+          "x": 3150,
+          "y": 970
+        }
+      ]
+    },
+    {
+      "id": "road-chain-3-2",
+      "from": "archive-3",
+      "to": "archive-2",
+      "info": {
+        "title": "Archive Lane",
+        "term": "Peer-to-peer network",
+        "story": "The archives are connected to each other. No archive is the boss, and any of them can talk to any other.",
+        "science": "Nodes are peers: they connect directly to each other without a central server in the middle."
+      },
+      "via": [
+        {
+          "x": 3150,
+          "y": 970
+        },
+        {
+          "x": 2900,
+          "y": 970
+        }
+      ]
+    },
+    {
+      "id": "road-chain-2-1",
+      "from": "archive-2",
+      "to": "archive-1",
+      "info": {
+        "title": "Archive Lane",
+        "term": "Peer-to-peer network",
+        "story": "The same lane continues. If one archive burns down, the others still have every page.",
+        "science": "The network keeps working while individual nodes join and leave. This is what makes it resilient."
+      },
+      "via": [
+        {
+          "x": 2900,
+          "y": 970
+        },
+        {
+          "x": 2650,
+          "y": 970
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow-submit",
+      "stops": [
+        "wallet",
+        "hall"
+      ],
+      "cargoForward": "tx",
+      "cargoBack": "ack",
+      "pauseMs": 1200,
+      "speed": 100,
+      "workers": 1,
+      "info": {
+        "title": "A Signed Note",
+        "term": "Transaction",
+        "story": "\"Alice gives Bob three coins.\" The note carries Alice's stamp. The hall's clerk gives the runner a receipt.",
+        "science": "A transaction states who pays whom and how much, and is signed with the sender's private key. It is only a request until it has been written into a block."
+      }
+    },
+    {
+      "id": "flow-mine",
+      "stops": [
+        "hall",
+        "scribes"
+      ],
+      "cargoForward": "tx",
+      "cargoBack": "block",
+      "pauseMs": 3500,
+      "speed": 95,
+      "workers": 1,
+      "info": {
+        "title": "Notes In, A Sealed Page Out",
+        "term": "Mining and block creation",
+        "story": "The scribe takes the notes to the workshop, and then, after a long and tiring search for the seal number, comes back with a finished page. The long wait at the workshop is the search.",
+        "science": "Creating a block takes real work (proof of work) or a real deposit (proof of stake). That cost is what makes cheating unprofitable: a forged block is wasted effort."
+      },
+      "startDelayMs": 2000
+    },
+    {
+      "id": "flow-broadcast",
+      "stops": [
+        "scribes",
+        "archive-3",
+        "archive-2",
+        "archive-1"
+      ],
+      "cargoForward": "block",
+      "cargoBack": "ack",
+      "pauseMs": 1600,
+      "speed": 105,
+      "workers": 1,
+      "info": {
+        "title": "A New Page for Every Archive",
+        "term": "Block propagation and validation",
+        "story": "The runner shows the new page to each archive in turn. Each one checks the seal and the stamps, adds the page to its book and gives a nod.",
+        "science": "Each node validates the block independently, appends it to its copy of the chain, and acknowledges it by building the next block on top of it. A transaction is considered final after several more blocks have been added."
+      },
+      "startDelayMs": 5000
+    }
+  ]
+}

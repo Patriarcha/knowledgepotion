@@ -1,0 +1,225 @@
+{
+  "id": "events",
+  "order": 3,
+  "title": "Events",
+  "buildings": [
+    {
+      "id": "shop",
+      "kind": "shop",
+      "label": "The Shop",
+      "at": {
+        "x": 160,
+        "y": 860
+      },
+      "info": {
+        "title": "The Shop",
+        "term": "Event producer (publisher)",
+        "story": "The shopkeeper sells something, writes one sealed note, \"a sale happened\", drops it at the post office and goes straight back to serving customers. He does not wait for an answer and does not know who will read the note.",
+        "science": "A service announces that something happened, for example OrderPlaced, by publishing an event. It does not call the other services directly. Compare this with the first district, where the cottage had to wait for the answer: here the sender carries on at once."
+      }
+    },
+    {
+      "id": "postoffice",
+      "kind": "postoffice",
+      "label": "Post Office",
+      "at": {
+        "x": 480,
+        "y": 860
+      },
+      "info": {
+        "title": "The Post Office and its Bell",
+        "term": "Event broker (Kafka, RabbitMQ, SNS/SQS, EventBridge)",
+        "story": "The postmaster rings the bell when a note arrives, sorts it into the right pigeonhole and sends a copy to every house that signed up for that kind of news. If a house is shut, its copies wait in the pigeonhole until someone opens the door.",
+        "science": "The broker receives events, stores them and delivers a copy to every subscriber. Because it keeps them until they are processed, a slow or crashed consumer loses nothing. The sender and the receivers never need to know about each other."
+      }
+    },
+    {
+      "id": "workshop-1",
+      "kind": "workshop",
+      "label": "Warehouse",
+      "at": {
+        "x": 840,
+        "y": 700
+      },
+      "info": {
+        "title": "The Warehouse",
+        "term": "Event consumer: inventory service",
+        "story": "When the courier brings the news of a sale, the warehouse keeper reserves the goods and sends back a small slip: \"received\".",
+        "science": "A consumer subscribes to an event type and does its own job when one arrives, here reserving stock. After finishing, it acknowledges the event so the broker knows it can stop keeping it."
+      }
+    },
+    {
+      "id": "workshop-2",
+      "kind": "workshop",
+      "label": "Mail Room",
+      "at": {
+        "x": 840,
+        "y": 860
+      },
+      "info": {
+        "title": "The Mail Room",
+        "term": "Event consumer: notification service",
+        "story": "The same news arrives here as a separate copy. The clerk writes a friendly letter to the customer: \"your order is on its way\".",
+        "science": "Many consumers can react to the same event independently (fan-out). This one sends the confirmation e-mail. None of the others waits for it, and the shop was never changed to make it possible."
+      }
+    },
+    {
+      "id": "workshop-3",
+      "kind": "workshop",
+      "label": "Ledger House",
+      "at": {
+        "x": 840,
+        "y": 1020
+      },
+      "info": {
+        "title": "The Ledger House",
+        "term": "Event consumer: billing service (slow)",
+        "story": "The accountants are careful and slow, so their courier waits longer at the door. Notes pile up in their pigeonhole during the busy hours, but nobody else in the village is held up, and nothing is lost.",
+        "science": "A slow consumer builds up a backlog (consumer lag) that it works through at its own pace. This is the main strength of event-driven design: a slow part does not slow the rest. Adding a new subscriber, such as analytics, needs no change to the shop."
+      }
+    }
+  ],
+  "roads": [
+    {
+      "id": "road-publish",
+      "from": "shop",
+      "to": "postoffice",
+      "info": {
+        "title": "The Publishing Road",
+        "term": "Publishing events",
+        "story": "The shop's only road leads to the post office. The shopkeeper never needs another one, however many houses want to hear his news.",
+        "science": "The producer only knows the broker's address and the event's name. Who consumes it, and how many consumers there are, is not its concern. This is called loose coupling."
+      }
+    },
+    {
+      "id": "road-sub-1",
+      "from": "postoffice",
+      "to": "workshop-1",
+      "via": [
+        {
+          "x": 660,
+          "y": 860
+        },
+        {
+          "x": 660,
+          "y": 700
+        }
+      ],
+      "info": {
+        "title": "Delivery Route to the Warehouse",
+        "term": "Subscription",
+        "story": "Each house has its own delivery route from the post office. A new house signs up, and a new route is laid. Nobody else notices.",
+        "science": "A subscription connects a consumer to an event type on the broker. Subscriptions can be added or removed at any time without touching the publisher or other consumers."
+      }
+    },
+    {
+      "id": "road-sub-2",
+      "from": "postoffice",
+      "to": "workshop-2",
+      "info": {
+        "title": "Delivery Route to the Mail Room",
+        "term": "Subscription",
+        "story": "A second route, a second copy of the same news. The couriers never meet and never wait for each other.",
+        "science": "Each subscriber gets its own copy of every event, and keeps its own place in the stream of events, so each can work at its own speed."
+      }
+    },
+    {
+      "id": "road-sub-3",
+      "from": "postoffice",
+      "to": "workshop-3",
+      "via": [
+        {
+          "x": 660,
+          "y": 860
+        },
+        {
+          "x": 660,
+          "y": 1020
+        }
+      ],
+      "info": {
+        "title": "Delivery Route to the Ledger House",
+        "term": "Subscription",
+        "story": "The same post office serves the careful accountants as well, only their courier is allowed to take his time.",
+        "science": "Subscribers are independent, so one consumer can be slow, offline or even replaced while the others carry on. The broker holds the events until the consumer is ready."
+      }
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow-publish",
+      "stops": [
+        "shop",
+        "postoffice"
+      ],
+      "cargoForward": "event",
+      "cargoBack": "ack",
+      "pauseMs": 1200,
+      "speed": 100,
+      "workers": 1,
+      "info": {
+        "title": "A Sealed Note",
+        "term": "Event (a fact that happened)",
+        "story": "The note says what happened, \"order 4711 was placed\", and nothing more. It does not give orders to anybody. The postmaster stamps a receipt, and the runner walks home.",
+        "science": "An event is a record of a fact in the past, usually small JSON or similar data. The broker's receipt (acknowledgement) tells the producer the event is safely stored, which is all the producer needs to know."
+      }
+    },
+    {
+      "id": "flow-deliver-1",
+      "stops": [
+        "postoffice",
+        "workshop-1"
+      ],
+      "cargoForward": "event",
+      "cargoBack": "ack",
+      "pauseMs": 1400,
+      "startDelayMs": 2400,
+      "speed": 105,
+      "workers": 1,
+      "info": {
+        "title": "A Copy for the Warehouse",
+        "term": "Event delivery and acknowledgement",
+        "story": "The courier brings the news, waits while the keeper does his job, and returns with the \"received\" slip.",
+        "science": "The broker delivers the event to the consumer. After the consumer has processed it, it acknowledges. If no acknowledgement comes, the broker delivers again: this is called at-least-once delivery."
+      }
+    },
+    {
+      "id": "flow-deliver-2",
+      "stops": [
+        "postoffice",
+        "workshop-2"
+      ],
+      "cargoForward": "event",
+      "cargoBack": "ack",
+      "pauseMs": 1000,
+      "startDelayMs": 3000,
+      "speed": 115,
+      "workers": 1,
+      "info": {
+        "title": "A Copy for the Mail Room",
+        "term": "Fan-out",
+        "story": "While the first courier is still walking, a second one carries another copy of the same news to a different house.",
+        "science": "Publishing one event and delivering a copy to every subscriber is called fan-out (publish/subscribe). The consumers run in parallel."
+      }
+    },
+    {
+      "id": "flow-deliver-3",
+      "stops": [
+        "postoffice",
+        "workshop-3"
+      ],
+      "cargoForward": "event",
+      "cargoBack": "ack",
+      "pauseMs": 4500,
+      "startDelayMs": 3600,
+      "speed": 80,
+      "workers": 1,
+      "info": {
+        "title": "A Slow Courier",
+        "term": "Backlog (consumer lag)",
+        "story": "This courier waits a long time at the accountants' door. The others have already finished and are fetching the next note, and nobody hurries him.",
+        "science": "A consumer that is slower than the stream of events falls behind. The events wait safely in the broker. This is the buffer that makes event-driven systems resilient to traffic peaks."
+      }
+    }
+  ]
+}

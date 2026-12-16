@@ -9,14 +9,14 @@ import { mulberry32 } from '../util';
 const TILE_PX = 512; // pixels in the grass canvas...
 const TILE_WORLD = 256; // ...covering this many world units (2x detail)
 
-function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+export function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
   return [c, c.getContext('2d')!];
 }
 
-function textureFrom(canvas: HTMLCanvasElement, options: { mipmaps?: boolean; repeat?: boolean } = {}): Texture {
+export function textureFrom(canvas: HTMLCanvasElement, options: { mipmaps?: boolean; repeat?: boolean } = {}): Texture {
   const source = new CanvasSource({
     resource: canvas,
     scaleMode: 'linear',
@@ -26,7 +26,7 @@ function textureFrom(canvas: HTMLCanvasElement, options: { mipmaps?: boolean; re
   return new Texture({ source });
 }
 
-function rgba(hex: number, a: number): string {
+export function rgba(hex: number, a: number): string {
   return `rgba(${(hex >> 16) & 255},${(hex >> 8) & 255},${hex & 255},${a})`;
 }
 
@@ -107,7 +107,7 @@ function hash(x: number, y: number, seed: number): number {
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
 }
 
-function valueNoise(x: number, y: number, cell: number, seed: number): number {
+export function valueNoise(x: number, y: number, cell: number, seed: number): number {
   const gx = x / cell;
   const gy = y / cell;
   const x0 = Math.floor(gx);

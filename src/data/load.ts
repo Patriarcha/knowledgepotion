@@ -1,12 +1,13 @@
-// Loads src/data/world.json and every src/data/topics/*.json, checks them, and
-// turns them into one Village the engine can draw: roads and walking paths are
-// resolved to coordinates here.
+// Loads every realm folder in src/data/realms/ (realm.json, world.json and
+// topics/*.json), checks them, and turns each into a RealmData the engine can
+// draw: roads and walking paths are resolved to coordinates here.
 
-import type { Bounds, BuildingDef, Flow, Point, Road, TopicDef, Village } from '../types';
-import { parseTopic, parseWorld } from './validate';
-import worldRaw from './world.json';
+import type { Bounds, BuildingDef, Flow, Point, RealmData, RealmMeta, Road, TopicDef } from '../types';
+import { parseRealm, parseTopic, parseWorld } from './validate';
 
-const topicFiles = import.meta.glob('./topics/*.json', { eager: true, import: 'default' }) as Record<string, unknown>;
+const realmFiles = import.meta.glob('./realms/*/realm.json', { eager: true, import: 'default' }) as Record<string, unknown>;
+const worldFiles = import.meta.glob('./realms/*/world.json', { eager: true, import: 'default' }) as Record<string, unknown>;
+const topicFiles = import.meta.glob('./realms/*/topics/*.json', { eager: true, import: 'default' }) as Record<string, unknown>;
 
 function polylineLength(pts: Point[]): number {
   let total = 0;
@@ -62,13 +63,36 @@ function fail(where: string, message: string): never {
   throw new Error(`${where}: ${message}`);
 }
 
-export function loadVillage(): Village {
-  const world = parseWorld(worldRaw, 'world.json');
+/** All realms, in menu order. */
+export function loadRealms(): RealmData[] {
+  const dirOf = (path: string): string => path.split('/')[2];
+  const realms: RealmData[] = [];
+  const ids = new Set<string>();
 
-  const topics: TopicDef[] = Object.keys(topicFiles)
-    .sort()
-    .map((path) => parseTopic(topicFiles[path], path.replace('./', '')))
-    .sort((a, b) => a.order - b.order); // stable: equal orders keep their file-name order
+  for (const path of Object.keys(realmFiles).sort()) {
+    const dir = dirOf(path);
+    const meta = parseRealm(realmFiles[path], `realms/${dir}/realm.json`);
+    if (meta.id !== dir) fail(`realms/${dir}/realm.json`, `"id" is "${meta.id}" but the folder is called "${dir}"`);
+    if (ids.has(meta.id)) fail(`realms/${dir}/realm.json`, `realm id "${meta.id}" is used twice`);
+    ids.add(meta.id);
+
+    const worldRaw = worldFiles[`./realms/${dir}/world.json`];
+    if (worldRaw === undefined) fail(`realms/${dir}`, 'world.json is missing');
+    const topicRaws = Object.keys(topicFiles)
+      .filter((p) => dirOf(p) === dir)
+      .sort()
+      .map((p) => parseTopic(topicFiles[p], p.replace('./', '')));
+    if (topicRaws.length === 0) fail(`realms/${dir}`, 'needs at least one file in topics/');
+
+    realms.push(buildRealm(meta, parseWorld(worldRaw, `realms/${dir}/world.json`), topicRaws));
+  }
+
+  if (realms.length === 0) fail('src/data/realms', 'no realm folders found');
+  return realms.sort((a, b) => a.meta.order - b.meta.order);
+}
+
+function buildRealm(meta: RealmMeta, world: RealmData['world'], parsed: TopicDef[]): RealmData {
+  const topics: TopicDef[] = [...parsed].sort((a, b) => a.order - b.order); // stable: equal orders keep their file-name order
 
   // Merge all topics. Ids are shared by buildings, roads and flows (the click
   // selection uses them), so they must be unique across everything.
@@ -150,12 +174,13 @@ export function loadVillage(): Village {
     return {
       left: Math.max(0, Math.min(...xs) - 150),
       right: Math.min(world.width, Math.max(...xs) + 150),
-      top: Math.max(0, Math.min(...ys) - 230),
+      top: Math.max(0, Math.min(...ys) - 270),
       bottom: Math.min(world.height, Math.max(...ys) + 110),
     };
   };
 
   return {
+    meta,
     world,
     topics: topics.map((t) => ({ id: t.id, title: t.title, bounds: frame(t) })),
     buildings,

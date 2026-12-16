@@ -20,7 +20,7 @@ export class Bubble {
   }
 
   /** `target` (browser pixels) is the thing the bubble points at and must not cover. */
-  show(info: Info, target: Box): void {
+  show(info: Info, target: Box, labels: { story: string; science: string }): void {
     this.el.replaceChildren();
 
     const close = document.createElement('button');
@@ -35,9 +35,9 @@ export class Bubble {
 
     const chip = document.createElement('span');
     chip.className = 'bubble-chip';
-    chip.textContent = info.itTerm;
+    chip.textContent = info.term;
 
-    this.el.append(close, title, chip, this.section('In the village', info.village), this.section('In IT', info.it));
+    this.el.append(close, title, chip, this.section(labels.story, info.story), this.section(labels.science, info.science));
 
     this.el.hidden = false;
     this.el.classList.remove('pop'); // restart the pop-in animation
@@ -51,7 +51,7 @@ export class Bubble {
   move(t: Box): void {
     const margin = 12;
     const gap = 20;
-    const topBar = 70; // keep clear of the title card
+    const topBar = 64; // keep clear of the realm menu
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const w = this.el.offsetWidth;

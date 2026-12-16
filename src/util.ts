@@ -28,3 +28,8 @@ export function distToPolyline(p: Point, pts: Point[]): number {
   }
   return best;
 }
+
+/** "#rrggbb" -> 0xrrggbb */
+export function hexToNumber(hex: string): number {
+  return parseInt(hex.slice(1), 16);
+}

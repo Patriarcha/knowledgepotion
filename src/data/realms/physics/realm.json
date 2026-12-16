@@ -1,0 +1,16 @@
+{
+  "id": "physics",
+  "title": "Physics",
+  "order": 2,
+  "icon": "⚛️",
+  "accent": "#3aa0e8",
+  "tagline": "Forces, energy, waves and light in a workshop town.",
+  "theme": {
+    "ground": "lab",
+    "background": "#0e2f5b"
+  },
+  "labels": {
+    "story": "In the workshop",
+    "science": "In physics"
+  }
+}

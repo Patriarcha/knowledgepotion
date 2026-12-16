@@ -1,0 +1,16 @@
+{
+  "id": "cosmos",
+  "title": "Cosmos",
+  "order": 3,
+  "icon": "🪐",
+  "accent": "#8b6cf0",
+  "tagline": "Planets, stars and galaxies as a garden at night.",
+  "theme": {
+    "ground": "space",
+    "background": "#070b1f"
+  },
+  "labels": {
+    "story": "In the garden",
+    "science": "In astronomy"
+  }
+}

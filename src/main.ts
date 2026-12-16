@@ -1,153 +1,234 @@
-import { Application, Container } from 'pixi.js';
+import { Application, Graphics } from 'pixi.js';
 import type { FederatedPointerEvent } from 'pixi.js';
 import './style.css';
-import { Camera } from './camera';
-import { loadVillage } from './data/load';
-import type { Info } from './types';
+import { loadRealms } from './data/load';
+import { Scene } from './scene';
+import type { SceneHooks } from './scene';
+import type { Bounds, Info, RealmData } from './types';
 import { Bubble } from './ui/bubble';
-import { createBuilding } from './world/buildings';
-import { createRoad, createVerge } from './world/road';
-import { createTerrain } from './world/terrain';
+import { hexToNumber } from './util';
 import { setTextResolution, textResolutionFor } from './world/text';
-import { createVillager } from './world/villager';
 
-interface Selectable {
-  setSelected(selected: boolean): void;
+const TRANSITION_MS = 1500;
+const easeInOut = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+interface Transition {
+  from: Scene;
+  to: Scene;
+  elapsed: number;
+  origin: { x: number; y: number };
+  maxRadius: number;
+  accent: number;
 }
 
 async function start(): Promise<void> {
   // Loaded here (not at import time) so a mistake in a JSON file shows up in the
   // error box below instead of only in the console.
-  const village = loadVillage();
-  const { width: W, height: H } = village.world;
+  const realms = loadRealms();
 
   const app = new Application();
   await app.init({
-    background: 0x2d5a27,
+    background: 0x0b0f14,
     resizeTo: window,
     antialias: true,
     resolution: window.devicePixelRatio || 1,
     autoDensity: true,
   });
   document.getElementById('app')!.appendChild(app.canvas);
-
-  // The whole village lives in `world`; the camera moves and scales it.
-  const world = new Container();
-  app.stage.addChild(world);
-
-  const camera = new Camera(app.canvas, world, { width: W, height: H }, () => app.screen);
   const pixelRatio = window.devicePixelRatio || 1;
   let textRes = textResolutionFor(1, pixelRatio);
 
   // --- Selection + bubble --------------------------------------------------
-  const selectables = new Map<string, Selectable>();
-  let selectedId: string | null = null;
-
-  type Box = { left: number; top: number; right: number; bottom: number };
-  let selectedBox: Box = { left: 0, top: 0, right: 0, bottom: 0 };
+  let selected: { scene: Scene; id: string } | null = null;
+  let selectedBox: Bounds = { left: 0, top: 0, right: 0, bottom: 0 };
+  let transition: Transition | null = null;
+  let active!: Scene;
 
   // World-space box -> browser pixels (the world is uniformly scaled).
-  const toClient = (b: Box): Box => {
-    const a = world.toGlobal({ x: b.left, y: b.top });
-    const z = world.toGlobal({ x: b.right, y: b.bottom });
+  const toClient = (scene: Scene, b: Bounds): Bounds => {
+    const a = scene.world.toGlobal({ x: b.left, y: b.top });
+    const z = scene.world.toGlobal({ x: b.right, y: b.bottom });
     const r = app.canvas.getBoundingClientRect();
     return { left: r.left + a.x, top: r.top + a.y, right: r.left + z.x, bottom: r.top + z.y };
   };
 
   const deselect = (): void => {
-    if (selectedId) selectables.get(selectedId)?.setSelected(false);
-    selectedId = null;
+    if (selected) selected.scene.selectables.get(selected.id)?.setSelected(false);
+    selected = null;
     bubble.hide();
   };
-
   const bubble = new Bubble(document.getElementById('bubble')!, deselect);
 
-  // `box` is what the bubble should avoid covering; defaults to the click point.
-  const select = (id: string, info: Info, e: FederatedPointerEvent, box?: Box): void => {
-    if (camera.dragged) return; // the pointer was dragging the map, not tapping
-    if (selectedId) selectables.get(selectedId)?.setSelected(false);
-    selectedId = id;
-    selectables.get(id)?.setSelected(true);
-    const p = world.toLocal(e.global);
-    selectedBox = box ?? { left: p.x, top: p.y - 30, right: p.x, bottom: p.y };
-    bubble.show(info, toClient(selectedBox));
+  const hooks: SceneHooks = {
+    onSelect(scene: Scene, id: string, info: Info, e: FederatedPointerEvent, box?: Bounds) {
+      if (transition || scene !== active || scene.camera.dragged) return; // dragging the map, or changing realm
+      if (selected) selected.scene.selectables.get(selected.id)?.setSelected(false);
+      selected = { scene, id };
+      scene.selectables.get(id)?.setSelected(true);
+      const p = scene.world.toLocal(e.global);
+      selectedBox = box ?? { left: p.x, top: p.y - 30, right: p.x, bottom: p.y };
+      bubble.show(info, toClient(scene, selectedBox), scene.data.meta.labels);
+    },
+    onBackgroundTap(scene: Scene) {
+      if (!transition && scene === active) deselect();
+    },
   };
 
-  // --- Terrain -------------------------------------------------------------
-  const { ground, props } = createTerrain({
-    width: W,
-    height: H,
-    ponds: village.world.ponds,
-    roads: village.roads.map((r) => r.points),
-    keepClear: village.buildings.map((b) => ({ x: b.at.x, y: b.at.y - 40, rx: 170, ry: 130 })),
-  });
-  ground.eventMode = 'static';
-  ground.on('pointertap', () => {
-    if (!camera.dragged) deselect();
-  });
-  world.addChild(ground);
-
-  // --- Roads (under everything that stands or walks) -----------------------
-  const roadsLayer = new Container();
-  for (const def of village.roads) {
-    const road = createRoad(def, (e) => select(def.id, def.info, e));
-    selectables.set(def.id, road);
-    roadsLayer.addChild(road.view);
-  }
-  world.addChild(roadsLayer);
-  world.addChild(createVerge(village.roads));
-
-  // --- Things that stand or walk, depth-sorted by their y position ---------
-  const entities = new Container();
-  entities.sortableChildren = true;
-  entities.addChild(...props);
-  world.addChild(entities);
-
-  const updaters: ((dt: number, time: number) => void)[] = [];
-
-  for (const def of village.buildings) {
-    const b = createBuilding(def, (e) => select(def.id, def.info, e, b.bounds));
-    selectables.set(def.id, b);
-    entities.addChild(b.view);
-    updaters.push(b.update);
-  }
-
-  for (const flow of village.flows) {
-    for (let i = 0; i < flow.workers; i++) {
-      // Each worker is selectable on its own, but all show the flow's text.
-      const key = `${flow.id}#${i}`;
-      const v = createVillager(flow, i, (e) => select(key, flow.info, e));
-      selectables.set(key, v);
-      entities.addChild(v.view);
-      updaters.push((dt) => v.update(dt));
+  // --- Realms (scenes are built the first time they are needed) -------------
+  const scenes = new Map<string, Scene>();
+  const sceneFor = (id: string): Scene => {
+    let s = scenes.get(id);
+    if (!s) {
+      const data = realms.find((r) => r.meta.id === id)!;
+      s = new Scene(data, app.canvas, () => app.screen, hooks);
+      s.host.visible = false;
+      app.stage.addChild(s.host);
+      s.frameFirstTopic();
+      scenes.set(id, s);
     }
-  }
+    return s;
+  };
 
-  // --- Camera controls -----------------------------------------------------
+  // --- Menu and heads-up card ------------------------------------------------
+  const realmsNav = document.getElementById('realms')!;
   const topicsNav = document.getElementById('topics')!;
-  for (const t of village.topics) {
+  const hud = document.querySelector<HTMLElement>('.hud')!;
+  const tabs = new Map<string, HTMLButtonElement>();
+
+  for (const r of realms) {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.textContent = t.title;
-    btn.addEventListener('click', () => camera.fitBounds(t.bounds));
-    topicsNav.append(btn);
+    btn.title = r.meta.tagline;
+    btn.innerHTML = `<span class="icon"></span><span class="name"></span>`;
+    btn.querySelector('.icon')!.textContent = r.meta.icon;
+    btn.querySelector('.name')!.textContent = r.meta.title;
+    btn.addEventListener('click', () => {
+      const box = btn.getBoundingClientRect();
+      switchTo(r.meta.id, { x: box.left + box.width / 2, y: box.top + box.height / 2 });
+    });
+    realmsNav.append(btn);
+    tabs.set(r.meta.id, btn);
   }
-  document.getElementById('zoom-in')!.addEventListener('click', () => camera.zoomBy(1.6));
-  document.getElementById('zoom-out')!.addEventListener('click', () => camera.zoomBy(1 / 1.6));
-  document.getElementById('zoom-fit')!.addEventListener('click', () => camera.fitWorld());
+  document.getElementById('realm-keys')!.textContent = realms.length > 1 ? `Keys 1-${realms.length} change the realm.` : '';
+
+  const fillHud = (realm: RealmData): void => {
+    document.getElementById('realm-title')!.textContent = `${realm.meta.icon} ${realm.meta.title}`;
+    document.getElementById('realm-tagline')!.textContent = realm.meta.tagline;
+    topicsNav.replaceChildren();
+    for (const t of realm.topics) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = t.title;
+      btn.addEventListener('click', () => {
+        if (!transition) sceneFor(realm.meta.id).camera.fitBounds(t.bounds);
+      });
+      topicsNav.append(btn);
+    }
+  };
+
+  const showRealmUi = (realm: RealmData, animate: boolean): void => {
+    document.documentElement.style.setProperty('--accent', realm.meta.accent);
+    for (const [id, btn] of tabs) {
+      btn.classList.toggle('active', id === realm.meta.id);
+      btn.setAttribute('aria-current', id === realm.meta.id ? 'true' : 'false');
+    }
+    if (!animate) {
+      fillHud(realm);
+      return;
+    }
+    hud.classList.add('swap'); // fade the card out, change it, fade it back in
+    window.setTimeout(() => {
+      fillHud(realm);
+      hud.classList.remove('swap');
+    }, 380);
+  };
+
+  // --- Realm transition: a circle of the new realm opens from the menu button ---
+  const mask = new Graphics();
+  const ring = new Graphics();
+  mask.eventMode = 'none';
+  ring.eventMode = 'none';
+
+  function switchTo(id: string, origin?: { x: number; y: number }): void {
+    if (transition || id === active.data.meta.id) return;
+    const to = sceneFor(id);
+    deselect();
+
+    const w = app.screen.width;
+    const h = app.screen.height;
+    const o = origin ?? { x: w / 2, y: h / 2 };
+    const maxRadius = Math.max(Math.hypot(o.x, o.y), Math.hypot(w - o.x, o.y), Math.hypot(o.x, h - o.y), Math.hypot(w - o.x, h - o.y)) + 40;
+
+    active.camera.enabled = false;
+    to.host.visible = true;
+    to.host.alpha = 1;
+    to.host.scale.set(0.86);
+    app.stage.addChild(to.host, mask, ring); // the new realm, its mask and the glowing edge go on top
+    to.host.mask = mask;
+    mask.clear().circle(o.x, o.y, 0.01).fill(0xffffff);
+
+    showRealmUi(to.data, true);
+    transition = { from: active, to, elapsed: 0, origin: o, maxRadius, accent: hexToNumber(to.data.meta.accent) };
+  }
+
+  const stepTransition = (dtMs: number): void => {
+    const t = transition!;
+    t.elapsed += dtMs;
+    const p = Math.min(1, t.elapsed / TRANSITION_MS);
+    const e = easeInOut(p);
+    const r = e * t.maxRadius;
+
+    // The old realm is pushed back and dimmed, the new one grows into place.
+    t.from.host.scale.set(1 + 0.16 * e);
+    t.from.host.alpha = 1 - 0.6 * e;
+    t.to.host.scale.set(0.86 + 0.14 * e);
+
+    mask.clear().circle(t.origin.x, t.origin.y, r).fill(0xffffff);
+    ring.clear();
+    if (p < 1) {
+      const fade = Math.sin(Math.PI * Math.min(1, p * 1.15)); // brightest in the middle of the move
+      for (const [width, alpha] of [[26, 0.12], [14, 0.22], [6, 0.55], [2.5, 0.9]] as const) {
+        ring.circle(t.origin.x, t.origin.y, r).stroke({ width, color: width < 3 ? 0xffffff : t.accent, alpha: alpha * fade });
+      }
+      return;
+    }
+
+    // Done.
+    t.to.host.mask = null;
+    t.to.host.scale.set(1);
+    t.from.host.visible = false;
+    t.from.host.alpha = 1;
+    t.from.host.scale.set(1);
+    mask.clear();
+    active = t.to;
+    active.camera.enabled = true;
+    transition = null;
+    textRes = -1; // force a re-sharpen for the new realm
+  };
+
+  // --- Controls --------------------------------------------------------------
+  document.getElementById('zoom-in')!.addEventListener('click', () => !transition && active.camera.zoomBy(1.6));
+  document.getElementById('zoom-out')!.addEventListener('click', () => !transition && active.camera.zoomBy(1 / 1.6));
+  document.getElementById('zoom-fit')!.addEventListener('click', () => !transition && active.camera.fitWorld());
 
   const STEP = 140;
   window.addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || transition) return;
+    const cam = active.camera;
+    const digit = Number(e.key);
+    if (Number.isInteger(digit) && digit >= 1 && digit <= realms.length) {
+      switchTo(realms[digit - 1].meta.id);
+      return;
+    }
     switch (e.key) {
       case 'Escape': deselect(); break;
-      case 'ArrowLeft': camera.moveBy(-STEP, 0); break;
-      case 'ArrowRight': camera.moveBy(STEP, 0); break;
-      case 'ArrowUp': camera.moveBy(0, -STEP); break;
-      case 'ArrowDown': camera.moveBy(0, STEP); break;
-      case '+': case '=': camera.zoomBy(1.4); break;
-      case '-': case '_': camera.zoomBy(1 / 1.4); break;
-      case '0': camera.fitWorld(); break;
+      case 'ArrowLeft': cam.moveBy(-STEP, 0); break;
+      case 'ArrowRight': cam.moveBy(STEP, 0); break;
+      case 'ArrowUp': cam.moveBy(0, -STEP); break;
+      case 'ArrowDown': cam.moveBy(0, STEP); break;
+      case '+': case '=': cam.zoomBy(1.4); break;
+      case '-': case '_': cam.zoomBy(1 / 1.4); break;
+      case '0': cam.fitWorld(); break;
       default: return;
     }
     e.preventDefault();
@@ -158,13 +239,16 @@ async function start(): Promise<void> {
   app.ticker.add((ticker) => {
     const dt = Math.min(ticker.deltaMS / 1000, 0.1);
     time += dt;
-    for (const u of updaters) u(dt, time);
 
-    const moved = camera.update(dt);
-    if (moved && selectedId) bubble.move(toClient(selectedBox)); // the bubble follows the map
-    if (!moved) {
+    const moved = active.update(dt, time);
+    if (transition) {
+      transition.to.update(dt, time);
+      stepTransition(dt * 1000);
+    }
+    if (moved && selected) bubble.move(toClient(selected.scene, selectedBox)); // the bubble follows the map
+    if (!moved && !transition) {
       // Re-sharpen text once the view has settled.
-      const wanted = textResolutionFor(camera.zoom, pixelRatio);
+      const wanted = textResolutionFor(active.camera.zoom, pixelRatio);
       if (wanted !== textRes) {
         textRes = wanted;
         setTextResolution(wanted);
@@ -173,15 +257,26 @@ async function start(): Promise<void> {
   });
 
   app.renderer.on('resize', () => {
-    camera.onResize();
-    if (selectedId) bubble.move(toClient(selectedBox));
+    for (const s of scenes.values()) s.layout();
+    if (selected) bubble.move(toClient(selected.scene, selectedBox));
   });
 
-  // Start framed on the first district.
-  camera.fitBounds(village.topics[0]?.bounds ?? { left: 0, top: 0, right: W, bottom: H }, true);
-  camera.update(0);
-  textRes = textResolutionFor(camera.zoom, pixelRatio);
+  // --- Start in the first realm ------------------------------------------------
+  active = sceneFor(realms[0].meta.id);
+  active.host.visible = true;
+  active.camera.enabled = true;
+  showRealmUi(active.data, false);
+  textRes = textResolutionFor(active.camera.zoom, pixelRatio);
   setTextResolution(textRes);
+
+  // Build the other realms in the background, so the first change is smooth.
+  const queue = realms.slice(1);
+  const buildNext = (): void => {
+    if (queue.length === 0) return;
+    if (!transition) sceneFor(queue.shift()!.meta.id);
+    window.setTimeout(buildNext, 500);
+  };
+  window.setTimeout(buildNext, 900);
 }
 
 start().catch((err) => {
@@ -189,6 +284,6 @@ start().catch((err) => {
   // Show the reason on the page: most start-up failures are a typo in a JSON file.
   const box = document.createElement('pre');
   box.className = 'startup-error';
-  box.textContent = `The village failed to start.\n\n${err instanceof Error ? err.message : String(err)}`;
+  box.textContent = `The app failed to start.\n\n${err instanceof Error ? err.message : String(err)}`;
   document.body.append(box);
 });

@@ -1,6 +1,7 @@
 import { Container, Graphics, Rectangle } from 'pixi.js';
 import { createGroundLayers } from './ground';
-import type { Point, Pond } from '../types';
+import { createThemedGround } from './themes';
+import type { GroundTheme, Point, Pond } from '../types';
 import { distToPolyline, mulberry32 } from '../util';
 
 export interface Ellipse {
@@ -11,6 +12,7 @@ export interface Ellipse {
 }
 
 export interface TerrainOptions {
+  theme: GroundTheme;
   width: number;
   height: number;
   ponds: Pond[];
@@ -163,7 +165,11 @@ function drawRock(variant: number): Container {
   return c;
 }
 
-export function createTerrain(opts: TerrainOptions): { ground: Container; props: Container[] } {
+export function createTerrain(opts: TerrainOptions): { ground: Container; props: Container[]; animate?: (time: number) => void } {
+  if (opts.theme !== 'meadow') {
+    const t = createThemedGround(opts.theme, opts.width, opts.height);
+    return { ground: t.ground, props: [], animate: t.animate };
+  }
   const rng = mulberry32(7);
   const ground = new Container();
   ground.addChild(...createGroundLayers(opts.width, opts.height));

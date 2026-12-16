@@ -360,6 +360,340 @@ function drawGuesthouse(): Drawn {
   return { body: g, hit: new Rectangle(-64, -116, 128, 120), width: 110 };
 }
 
+function drawShop(): Drawn {
+  const g = new Graphics();
+  g.ellipse(14, -2, 104, 19).fill({ color: 0x000000, alpha: 0.24 });
+
+  // Walls.
+  g.rect(-80, -60, 160, 60).fill(0xf1e2c0).stroke({ width: 2.2, color: OUTLINE });
+  speckle(g, -80, -60, 160, 60, 150, 6);
+  for (const x of [-80, 80]) g.rect(x - 3, -60, 6, 60).fill(0x7a5230);
+
+  // Door and shop window.
+  g.roundRect(-16, -44, 32, 44, 7).fill(0x6b3f1f).stroke({ width: 2.5, color: OUTLINE });
+  g.circle(8, -20, 2.2).fill(0xe8c15a);
+  g.rect(36, -44, 34, 28).fill(0x9fd3e8).stroke({ width: 2.5, color: OUTLINE });
+  g.rect(40, -24, 26, 8).fill(0x9a6a35);
+  for (const x of [45, 53, 61]) g.circle(x, -28, 4).fill(0xc7432f);
+
+  // Roof, teal.
+  g.poly([-94, -52, 94, -52, 84, -96, -84, -96]).fill(0x3f8f8a).stroke({ width: 3, color: 0x1f4f4c });
+  roofTiles(g, -52, -94, 94, -96, -84, 84, 8, 13, 0x1f5f5a, 0.5);
+  g.moveTo(-84, -96).lineTo(84, -96).stroke({ width: 4, color: 0x1f5f5a });
+  g.rect(-86, -52, 172, 6).fill({ color: 0x000000, alpha: 0.2 });
+
+  // Striped awning over the window.
+  for (let i = 0; i < 6; i++) {
+    g.poly([26 + i * 8.5, -50, 34.5 + i * 8.5, -50, 36 + i * 8.5, -42, 24 + i * 8.5, -42]).fill(i % 2 ? 0xfdf6e3 : 0xc7432f);
+  }
+
+  // Hanging sign: a coin.
+  g.moveTo(-60, -50).lineTo(-60, -40).stroke({ width: 2, color: OUTLINE });
+  g.circle(-60, -30, 9).fill(0xe8c15a).stroke({ width: 2, color: 0x7a5a1f });
+  g.circle(-60, -30, 4.5).stroke({ width: 1.4, color: 0x7a5a1f });
+
+  // Crates by the door.
+  g.rect(-66, -12, 22, 12).fill(0xb98a52).stroke({ width: 1.8, color: OUTLINE });
+  g.rect(-50, -22, 18, 10).fill(0xc9995e).stroke({ width: 1.8, color: OUTLINE });
+
+  return { body: g, hit: new Rectangle(-96, -98, 192, 102), width: 160 };
+}
+
+function drawPostOffice(): Drawn {
+  const root = new Container();
+  const g = new Graphics();
+  g.ellipse(14, -2, 120, 21).fill({ color: 0x000000, alpha: 0.24 });
+
+  // Walls with a row of pigeonholes under the eaves.
+  g.rect(-95, -66, 190, 66).fill(0xe9d9a8).stroke({ width: 2.2, color: OUTLINE });
+  speckle(g, -95, -66, 190, 66, 190, 7);
+  g.roundRect(-20, -48, 40, 48, 8).fill(0x5e3a2a).stroke({ width: 2.5, color: OUTLINE });
+  g.circle(11, -22, 2.2).fill(0xe8c15a);
+  // Letterbox slot beside the door.
+  g.roundRect(30, -38, 28, 12, 3).fill(0xc0392b).stroke({ width: 2, color: 0x5c1d12 });
+  g.rect(36, -34, 16, 3).fill(0x2a1a14);
+  // Pigeonholes.
+  for (let r = 0; r < 2; r++) {
+    for (let c = 0; c < 3; c++) {
+      const x = -84 + c * 20;
+      const y = -58 + r * 20;
+      g.rect(x, y, 16, 16).fill(0x7a5a3a).stroke({ width: 1.6, color: OUTLINE });
+      if ((r + c) % 2 === 0) g.rect(x + 3, y + 5, 10, 7).fill(0xfdf6e3);
+    }
+  }
+
+  // Roof, plum red.
+  g.poly([-108, -60, 108, -60, 96, -110, -96, -110]).fill(0x9b3d52).stroke({ width: 3, color: 0x4a1a26 });
+  roofTiles(g, -60, -108, 108, -110, -96, 96, 8, 13, 0x5c2030, 0.5);
+  g.moveTo(-96, -110).lineTo(96, -110).stroke({ width: 4, color: 0x5c2030 });
+  g.rect(-100, -60, 200, 7).fill({ color: 0x000000, alpha: 0.2 });
+
+  // Bell tower on the ridge: open arch, bell, small spire.
+  g.rect(-24, -166, 48, 56).fill(0xd8cfb9).stroke({ width: 2.5, color: OUTLINE });
+  g.roundRect(-14, -158, 28, 48, 14).fill(0x3a2a22);
+  g.poly([-32, -166, 32, -166, 0, -208]).fill(0x9b3d52).stroke({ width: 3, color: 0x4a1a26 });
+  g.poly([0, -166, 32, -166, 0, -208]).fill({ color: 0x000000, alpha: 0.16 });
+  g.moveTo(0, -208).lineTo(0, -222).stroke({ width: 2.5, color: OUTLINE });
+  g.circle(0, -224, 3).fill(0xe8c15a);
+
+  // The bell swings and rings now and then: a new event has arrived.
+  const bell = new Container();
+  bell.position.set(0, -156);
+  const bg = new Graphics();
+  bg.moveTo(0, 0).lineTo(0, 6).stroke({ width: 2, color: 0x5a4a2a });
+  bg.poly([-4, 6, 4, 6, 10, 24, -10, 24]).fill(0xe8c15a).stroke({ width: 1.8, color: 0x7a5a1f });
+  bg.circle(0, 27, 3).fill(0x7a5a1f);
+  bell.addChild(bg);
+
+  root.addChild(g, bell);
+  return {
+    body: root,
+    hit: new Rectangle(-110, -226, 220, 230),
+    width: 190,
+    animate: (t) => {
+      const ring = Math.max(0, Math.sin(t * 0.8));
+      bell.rotation = Math.sin(t * 9) * 0.45 * ring * ring;
+    },
+  };
+}
+
+function drawWorkshop(): Drawn {
+  const g = new Graphics();
+  g.ellipse(12, -2, 96, 18).fill({ color: 0x000000, alpha: 0.24 });
+
+  // Plank walls.
+  g.rect(-72, -54, 144, 54).fill(0xc99a62).stroke({ width: 2.2, color: OUTLINE });
+  for (let x = -72 + 12; x < 72; x += 12) g.moveTo(x, -54).lineTo(x, 0);
+  g.stroke({ width: 1.2, color: 0x8a6232, alpha: 0.6 });
+  speckle(g, -72, -54, 144, 54, 90, 8);
+
+  // Wide door.
+  g.rect(-22, -42, 44, 42).fill(0x6b4a2a).stroke({ width: 2.5, color: OUTLINE });
+  g.moveTo(0, -42).lineTo(0, 0).moveTo(-22, -21).lineTo(22, -21).stroke({ width: 1.5, color: 0x3d2310 });
+
+  // Window and a gear sign: they work here.
+  g.rect(-62, -42, 28, 24).fill(0x9fd3e8).stroke({ width: 2.5, color: OUTLINE });
+  g.moveTo(-48, -42).lineTo(-48, -18).stroke({ width: 1.5, color: OUTLINE });
+  const gx = 48;
+  const gy = -28;
+  g.circle(gx, gy, 12).fill(0x8795a3).stroke({ width: 2, color: 0x3b4650 });
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    g.rect(gx + Math.cos(a) * 12 - 3, gy + Math.sin(a) * 12 - 3, 6, 6).fill(0x8795a3).stroke({ width: 1.4, color: 0x3b4650 });
+  }
+  g.circle(gx, gy, 5).fill(0xc99a62).stroke({ width: 1.6, color: 0x3b4650 });
+
+  // Slate roof.
+  g.poly([-86, -48, 86, -48, 76, -90, -76, -90]).fill(0x62768a).stroke({ width: 3, color: 0x2e3b49 });
+  roofTiles(g, -48, -86, 86, -90, -76, 76, 8, 13, 0x34455a, 0.55);
+  g.moveTo(-76, -90).lineTo(76, -90).stroke({ width: 4, color: 0x34455a });
+  g.rect(-78, -48, 156, 6).fill({ color: 0x000000, alpha: 0.2 });
+
+  // Chimney.
+  g.rect(44, -110, 16, 30).fill(0x9a8f86).stroke({ width: 2.2, color: OUTLINE });
+  g.rect(41, -114, 22, 6).fill(0x6f665f).stroke({ width: 1.8, color: OUTLINE });
+
+  g.scale.set(0.9);
+  return { body: g, hit: new Rectangle(-80, -105, 160, 108), width: 135 };
+}
+
+function drawHall(): Drawn {
+  const g = new Graphics();
+  g.ellipse(14, -2, 108, 19).fill({ color: 0x000000, alpha: 0.24 });
+
+  g.rect(-84, -60, 168, 60).fill(0xe2d6b6).stroke({ width: 2.2, color: OUTLINE });
+  speckle(g, -84, -60, 168, 60, 160, 11);
+  for (const x of [-84, 84]) g.rect(x - 3, -60, 6, 60).fill(0x7a5230);
+
+  // Double door.
+  g.roundRect(-18, -46, 36, 46, 6).fill(0x6b3f1f).stroke({ width: 2.5, color: OUTLINE });
+  g.moveTo(0, -46).lineTo(0, 0).stroke({ width: 1.5, color: 0x3d2310 });
+
+  // Notice board covered with pinned notes: transactions waiting.
+  g.rect(-76, -52, 48, 40).fill(0x9a6a35).stroke({ width: 2.2, color: OUTLINE });
+  const notes: [number, number, number][] = [[-72, -48, 0xfff4d6], [-58, -49, 0xdff0ff], [-44, -48, 0xfff4d6], [-72, -32, 0xffe3e3], [-58, -31, 0xfff4d6], [-44, -32, 0xe5f5dc]];
+  for (const [x, y, c] of notes) {
+    g.rect(x, y, 12, 14).fill(c).stroke({ width: 1, color: 0x6a5a3a });
+    g.circle(x + 6, y + 2, 1.3).fill(0xc0392b);
+  }
+  g.rect(36, -46, 34, 28).fill(0x9fd3e8).stroke({ width: 2.5, color: OUTLINE });
+  g.moveTo(53, -46).lineTo(53, -18).stroke({ width: 1.5, color: OUTLINE });
+
+  // Moss-green roof.
+  g.poly([-98, -54, 98, -54, 88, -100, -88, -100]).fill(0x7a9a5a).stroke({ width: 3, color: 0x3a4f2a });
+  roofTiles(g, -54, -98, 98, -100, -88, 88, 8, 13, 0x4a6a3a, 0.5);
+  g.moveTo(-88, -100).lineTo(88, -100).stroke({ width: 4, color: 0x4a6a3a });
+  g.rect(-90, -54, 180, 6).fill({ color: 0x000000, alpha: 0.2 });
+
+  // Hourglass sign: pending.
+  g.circle(0, -76, 12).fill(0xfdf6e3).stroke({ width: 2, color: OUTLINE });
+  g.poly([-5, -82, 5, -82, 0, -76]).fill(0xe8c15a);
+  g.poly([0, -76, 5, -70, -5, -70]).fill(0xe8c15a);
+
+  return { body: g, hit: new Rectangle(-100, -102, 200, 106), width: 168 };
+}
+
+function drawArchive(): Drawn {
+  const root = new Container();
+  const g = new Graphics();
+  g.ellipse(14, -2, 104, 19).fill({ color: 0x000000, alpha: 0.24 });
+
+  // Stone walls with pillars and shelves of books in the windows.
+  g.rect(-78, -58, 156, 58).fill(0xc9bfa8).stroke({ width: 2.2, color: OUTLINE });
+  speckle(g, -78, -58, 156, 58, 140, 12);
+  for (const x of [-78, -26, 26, 78]) g.rect(x - 4, -58, 8, 58).fill(0xe9e2d0).stroke({ width: 1.6, color: OUTLINE });
+  for (const x0 of [-62, 38]) {
+    g.rect(x0, -50, 24, 24).fill(0x3b2f27).stroke({ width: 2, color: OUTLINE });
+    const spines = [0x3aa59a, 0xc7432f, 0xe8c15a, 0x2f6fb5, 0x3aa59a];
+    spines.forEach((c, i) => g.rect(x0 + 2 + i * 4.4, -48, 3.6, 20).fill(c));
+  }
+  g.roundRect(-15, -44, 30, 44, 15).fill(0x3a2a22).stroke({ width: 2.5, color: OUTLINE });
+
+  // Pediment roof.
+  g.poly([-94, -58, 94, -58, 0, -118]).fill(0xb8862f).stroke({ width: 3, color: 0x5c3d0f });
+  g.poly([0, -118, 94, -58, 0, -58]).fill({ color: 0x000000, alpha: 0.14 });
+  g.rect(-96, -58, 192, 6).fill({ color: 0x000000, alpha: 0.2 });
+
+  // A short chain of blocks: each one holds the fingerprint of the one before.
+  const chain = new Graphics();
+  for (let i = 0; i < 3; i++) {
+    const x = -46 + i * 34;
+    chain.roundRect(x, -84, 24, 17, 3).fill(0x3aa59a).stroke({ width: 1.8, color: 0x1f5f58 });
+    chain.circle(x + 12, -75.5, 3).fill(0xdff5f1);
+    if (i < 2) chain.moveTo(x + 24, -75.5).lineTo(x + 34, -75.5).stroke({ width: 2.4, color: 0x6a7a80 });
+  }
+  const newest = new Graphics().roundRect(22, -84, 24, 17, 3).fill(0x6fd6c8).stroke({ width: 1.8, color: 0x1f5f58 });
+
+  root.addChild(g, chain);
+  // The newest block glows: a page was just added.
+  chain.addChild(newest);
+  return {
+    body: root,
+    hit: new Rectangle(-96, -120, 192, 124),
+    width: 160,
+    animate: (t) => {
+      newest.alpha = 0.55 + 0.45 * Math.sin(t * 2.2);
+    },
+  };
+}
+
+function drawEstate(): Drawn {
+  const root = new Container();
+  const g = new Graphics();
+  g.ellipse(18, -2, 150, 24).fill({ color: 0x000000, alpha: 0.24 });
+
+  // Two long wings with many lit windows, and a keep in the middle.
+  for (const sx of [-1, 1]) {
+    const x0 = sx < 0 ? -140 : 66;
+    g.rect(x0, -64, 74, 64).fill(0xcfc6b0).stroke({ width: 2.2, color: OUTLINE });
+    speckle(g, x0, -64, 74, 64, 80, 13 + (sx > 0 ? 1 : 0));
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 3; c++) {
+        g.rect(x0 + 8 + c * 22, -54 + r * 26, 14, 18).fill(0xffe9a0).stroke({ width: 1.8, color: OUTLINE });
+      }
+    }
+    g.poly(sx < 0 ? [-146, -62, -60, -62, -68, -96, -138, -96] : [60, -62, 146, -62, 138, -96, 68, -96]).fill(0x3f6aa5).stroke({ width: 3, color: 0x1f3550 });
+    roofTiles(g, -62, sx < 0 ? -146 : 60, sx < 0 ? -60 : 146, -96, sx < 0 ? -138 : 68, sx < 0 ? -68 : 138, 8, 13, 0x1f3550, 0.5);
+  }
+  g.rect(-66, -108, 132, 108).fill(0xe0d8c3).stroke({ width: 2.2, color: OUTLINE });
+  speckle(g, -66, -108, 132, 108, 160, 15);
+  g.roundRect(-22, -62, 44, 62, 20).fill(0x4a3426).stroke({ width: 2.5, color: OUTLINE });
+  for (const x of [-52, 36]) g.rect(x, -92, 16, 22).fill(0xffe9a0).stroke({ width: 1.8, color: OUTLINE });
+
+  // Keep roof.
+  g.poly([-78, -104, 78, -104, 58, -148, -58, -148]).fill(0x3f6aa5).stroke({ width: 3, color: 0x1f3550 });
+  roofTiles(g, -104, -78, 78, -148, -58, 58, 8, 13, 0x1f3550, 0.5);
+  g.rect(-80, -104, 160, 6).fill({ color: 0x000000, alpha: 0.2 });
+
+  // The cloud emblem.
+  g.circle(0, -80, 15).fill(0x2f6fb5).stroke({ width: 2, color: 0xe8c15a });
+  for (const [x, y, r] of [[-5, -78, 5], [1, -83, 6], [6, -78, 5]]) g.circle(x, y, r).fill(0xffffff);
+  g.rect(-10, -78, 20, 5).fill(0xffffff);
+
+  // A flag that waves.
+  g.moveTo(0, -148).lineTo(0, -196).stroke({ width: 3, color: 0x5a4a3a });
+  const flag = new Graphics().poly([0, 0, 46, 8, 0, 22]).fill(0xe8c15a).stroke({ width: 1.8, color: 0x7a5a1f });
+  flag.position.set(0, -196);
+
+  root.addChild(g, flag);
+  return {
+    body: root,
+    hit: new Rectangle(-148, -198, 296, 202),
+    width: 250,
+    animate: (t) => {
+      flag.scale.x = 1 + Math.sin(t * 3) * 0.14;
+      flag.skew.y = Math.sin(t * 3.4) * 0.12;
+    },
+  };
+}
+
+function drawGuildHall(): Drawn {
+  const g = new Graphics();
+  g.ellipse(14, -2, 108, 19).fill({ color: 0x000000, alpha: 0.24 });
+
+  g.rect(-86, -62, 172, 62).fill(0xefdcae).stroke({ width: 2.2, color: OUTLINE });
+  speckle(g, -86, -62, 172, 62, 170, 16);
+  for (const x of [-86, -30, 30, 86]) g.rect(x - 3, -62, 6, 62).fill(0x7a5230);
+
+  // Arched door and a serving window with a counter.
+  g.roundRect(-16, -46, 32, 46, 14).fill(0x6b3f1f).stroke({ width: 2.5, color: OUTLINE });
+  g.circle(8, -22, 2.2).fill(0xe8c15a);
+  g.rect(-74, -48, 36, 24).fill(0x9fd3e8).stroke({ width: 2.5, color: OUTLINE });
+  g.rect(-78, -24, 44, 6).fill(0x9a6a35).stroke({ width: 1.8, color: OUTLINE });
+
+  // Menu board: the catalogue.
+  g.rect(40, -52, 38, 36).fill(0x3b2f27).stroke({ width: 2.2, color: OUTLINE });
+  for (let i = 0; i < 4; i++) {
+    g.moveTo(45, -45 + i * 8).lineTo(55 + (i % 2) * 8, -45 + i * 8).stroke({ width: 1.5, color: 0xf2ead3, alpha: 0.85 });
+    g.circle(70, -45 + i * 8, 2).fill(0xe8c15a);
+  }
+
+  // Warm orange roof.
+  g.poly([-100, -56, 100, -56, 90, -102, -90, -102]).fill(0xd1782e).stroke({ width: 3, color: 0x6b3510 });
+  roofTiles(g, -56, -100, 100, -102, -90, 90, 8, 13, 0x8a4a14, 0.5);
+  g.moveTo(-90, -102).lineTo(90, -102).stroke({ width: 4, color: 0x8a4a14 });
+  g.rect(-92, -56, 184, 7).fill({ color: 0x000000, alpha: 0.2 });
+
+  // Sign with a little cloud over the door.
+  g.roundRect(-28, -86, 56, 20, 4).fill(0x2f6fb5).stroke({ width: 2, color: 0x1f3550 });
+  for (const [x, y, r] of [[-7, -75, 5], [0, -79, 6], [7, -75, 5]]) g.circle(x, y, r).fill(0xffffff);
+  g.rect(-11, -75, 22, 5).fill(0xffffff);
+
+  return { body: g, hit: new Rectangle(-102, -104, 204, 108), width: 172 };
+}
+
+function drawSignpost(): Drawn {
+  const root = new Container();
+  const g = new Graphics();
+  g.ellipse(8, -2, 46, 10).fill({ color: 0x000000, alpha: 0.28 });
+
+  // A heap of stones and a tall post.
+  g.ellipse(0, -3, 24, 9).fill(0x8f8b80).stroke({ width: 2, color: OUTLINE });
+  g.ellipse(-6, -8, 12, 6).fill(0xb4afa2);
+  g.rect(-5, -118, 10, 116).fill(0x8a6038).stroke({ width: 2, color: OUTLINE });
+  g.rect(-1, -118, 6, 116).fill({ color: 0x000000, alpha: 0.18 });
+
+  // Three boards pointing different ways, each with a few lines of "writing".
+  const boards: [number, number, number, number][] = [[-100, 1, 74, 0xc79a5a], [-76, -1, 64, 0xb98a52], [-52, 1, 54, 0xd2a868]];
+  for (const [y, dir, len, color] of boards) {
+    const tip = dir * (len + 14);
+    g.poly([-dir * 24, y - 10, dir * len, y - 10, tip, y, dir * len, y + 10, -dir * 24, y + 10])
+      .fill(color)
+      .stroke({ width: 2, color: OUTLINE });
+    for (const k of [-3, 3]) g.moveTo(dir * (len * 0.7), y + k).lineTo(dir * (len * 0.1), y + k).stroke({ width: 1.6, color: 0x5a3d20, alpha: 0.7 });
+    g.circle(0, y, 2.2).fill(0x4a3220);
+  }
+
+  // A lantern on top.
+  g.moveTo(0, -118).lineTo(0, -128).stroke({ width: 2, color: OUTLINE });
+  g.circle(0, -140, 18).fill({ color: 0xffd36a, alpha: 0.22 });
+  g.roundRect(-7, -142, 14, 16, 3).fill(0xffe9a0).stroke({ width: 2, color: OUTLINE });
+  g.poly([-9, -142, 9, -142, 0, -152]).fill(0x4a3220);
+
+  root.addChild(g);
+  return { body: root, hit: new Rectangle(-62, -156, 124, 160), width: 80 };
+}
+
 /** One drawing function per building kind (see registry.ts). */
 const DRAW: Record<BuildingKind, () => Drawn> = {
   bakery: drawBakery,
@@ -369,6 +703,14 @@ const DRAW: Record<BuildingKind, () => Drawn> = {
   manor: drawManor,
   tower: drawTower,
   guesthouse: drawGuesthouse,
+  shop: drawShop,
+  postoffice: drawPostOffice,
+  workshop: drawWorkshop,
+  hall: drawHall,
+  archive: drawArchive,
+  estate: drawEstate,
+  guildhall: drawGuildHall,
+  signpost: drawSignpost,
 };
 
 // One light for all buildings.

@@ -1,0 +1,84 @@
+{
+  "id": "cosmos-coming-up",
+  "order": 1,
+  "title": "Coming up",
+  "buildings": [
+    {
+      "id": "cosmos-welcome",
+      "kind": "signpost",
+      "label": "Welcome to the Orrery Gardens",
+      "at": {
+        "x": 1000,
+        "y": 520
+      },
+      "info": {
+        "title": "Welcome to the Orrery Gardens",
+        "term": "Realm: Cosmos",
+        "story": "A garden where the paths are orbits and the lanterns are stars. The villagers tend planets the way gardeners tend flowers.",
+        "science": "Astronomy and cosmology: how the Solar System, the stars, the galaxies and the universe itself are built, and how they change over time."
+      }
+    },
+    {
+      "id": "cosmos-plan-1",
+      "kind": "signpost",
+      "label": "The Solar System",
+      "at": {
+        "x": 580,
+        "y": 800
+      },
+      "info": {
+        "title": "The Solar System",
+        "term": "Planned chapter",
+        "story": "A sundial in the middle with eight paths circling it, each at its own pace. A runner on the inner path laps the outer ones many times.",
+        "science": "The Sun and the planets, orbits, Kepler's laws, moons and seasons."
+      }
+    },
+    {
+      "id": "cosmos-plan-2",
+      "kind": "signpost",
+      "label": "The Life of a Star",
+      "at": {
+        "x": 860,
+        "y": 880
+      },
+      "info": {
+        "title": "The Life of a Star",
+        "term": "Planned chapter",
+        "story": "A bonfire that is lit, burns steadily for ages, then swells and collapses. The villagers carry its ash to the next fire.",
+        "science": "Birth in nebulae, nuclear fusion, red giants, supernovae and how heavy elements are made."
+      }
+    },
+    {
+      "id": "cosmos-plan-3",
+      "kind": "signpost",
+      "label": "Galaxies",
+      "at": {
+        "x": 1140,
+        "y": 880
+      },
+      "info": {
+        "title": "Galaxies",
+        "term": "Planned chapter",
+        "story": "A spiral of villages around a bright market town, all turning slowly, joined by long roads of fireflies.",
+        "science": "Galaxies, the Milky Way, dark matter and the expansion of the universe."
+      }
+    },
+    {
+      "id": "cosmos-plan-4",
+      "kind": "signpost",
+      "label": "Gravity and Black Holes",
+      "at": {
+        "x": 1420,
+        "y": 800
+      },
+      "info": {
+        "title": "Gravity and Black Holes",
+        "term": "Planned chapter",
+        "story": "A whirlpool in the pond: things circle it, spiral in faster, and past the edge nothing comes back.",
+        "science": "Gravity as curved spacetime, orbits, escape velocity and event horizons."
+      }
+    }
+  ],
+  "roads": [],
+  "flows": []
+}

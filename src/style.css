@@ -1,4 +1,12 @@
+@property --accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e0a53a;
+}
+
 :root {
+  --accent: #e0a53a;
+  transition: --accent 0.9s ease;
   --ink: #3b2a18;
   --parchment: #fff6dc;
   --wood: #6b4a2b;
@@ -24,15 +32,113 @@ body {
 
 .hud {
   position: fixed;
-  top: 12px;
+  top: 64px;
   left: 12px;
-  padding: 8px 16px 9px;
+  max-width: min(430px, calc(100vw - 24px));
+  padding: 8px 16px 9px 14px;
   background: rgba(255, 246, 220, 0.92);
   border: 2px solid var(--wood);
+  border-left: 7px solid var(--accent);
   border-radius: 12px;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
   pointer-events: none;
   user-select: none;
+}
+
+.hud-body {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.hud.swap .hud-body {
+  opacity: 0;
+  transform: translateY(-5px);
+}
+
+.hud .tagline {
+  font-style: italic;
+}
+
+.hud .hint {
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+/* --- Realm menu ------------------------------------------------------------ */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 14px;
+  background: linear-gradient(rgba(36, 26, 16, 0.94), rgba(36, 26, 16, 0.82));
+  border-bottom: 3px solid var(--accent);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(6px);
+  user-select: none;
+}
+
+.brand {
+  font: bold 18px Georgia, serif;
+  color: #fff1cf;
+  white-space: nowrap;
+}
+
+.realms {
+  display: flex;
+  gap: 8px;
+  margin: 0 auto;
+}
+
+.realms button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 15px 6px 11px;
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #f6ead0;
+  font: bold 14px 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+  cursor: pointer;
+  transition: background 0.35s ease, color 0.35s ease, box-shadow 0.35s ease, transform 0.15s ease;
+}
+
+.realms button .icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.realms button:hover {
+  background: rgba(255, 255, 255, 0.16);
+  transform: translateY(-1px);
+}
+
+.realms button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #1d1409;
+  box-shadow: 0 0 16px var(--accent);
+}
+
+.realms button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 680px) {
+  .brand,
+  .realms button .name {
+    display: none;
+  }
+
+  .realms button {
+    padding: 6px 12px;
+  }
 }
 
 .hud h1 {

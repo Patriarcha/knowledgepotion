@@ -1,0 +1,84 @@
+{
+  "id": "physics-coming-up",
+  "order": 1,
+  "title": "Coming up",
+  "buildings": [
+    {
+      "id": "physics-welcome",
+      "kind": "signpost",
+      "label": "Welcome to the Workshop of Forces",
+      "at": {
+        "x": 1000,
+        "y": 520
+      },
+      "info": {
+        "title": "Welcome to the Workshop of Forces",
+        "term": "Realm: Physics",
+        "story": "A town of mills, bells and lighthouses. Soon each building will show one law of nature at work, and the villagers will carry forces and energy instead of orders and bread.",
+        "science": "Physics explains how matter, energy, space and time behave. The plan is to build it chapter by chapter, like the IT realm, so every idea is something you can click and watch."
+      }
+    },
+    {
+      "id": "physics-plan-1",
+      "kind": "signpost",
+      "label": "Forces and Motion",
+      "at": {
+        "x": 580,
+        "y": 800
+      },
+      "info": {
+        "title": "Forces and Motion",
+        "term": "Planned chapter",
+        "story": "A catapult on the hill, a cart on a slope and a stone dropped from the tower. The villagers push, pull and measure how far things fly.",
+        "science": "Newton's laws, gravity, friction and momentum: why a heavier stone is not faster, only harder to stop."
+      }
+    },
+    {
+      "id": "physics-plan-2",
+      "kind": "signpost",
+      "label": "Energy",
+      "at": {
+        "x": 860,
+        "y": 880
+      },
+      "info": {
+        "title": "Energy",
+        "term": "Planned chapter",
+        "story": "A watermill, a windmill and a bakery oven. The villagers carry sacks labelled work, heat and motion, and nothing is ever lost, only changed.",
+        "science": "Kinetic and potential energy, conservation of energy, heat, power and efficiency."
+      }
+    },
+    {
+      "id": "physics-plan-3",
+      "kind": "signpost",
+      "label": "Waves and Light",
+      "at": {
+        "x": 1140,
+        "y": 880
+      },
+      "info": {
+        "title": "Waves and Light",
+        "term": "Planned chapter",
+        "story": "A bell tower sends ripples over the pond, and a lighthouse sends a beam through a glass lens.",
+        "science": "Sound and light as waves: frequency, reflection, refraction and the electromagnetic spectrum."
+      }
+    },
+    {
+      "id": "physics-plan-4",
+      "kind": "signpost",
+      "label": "Electricity and Magnetism",
+      "at": {
+        "x": 1420,
+        "y": 800
+      },
+      "info": {
+        "title": "Electricity and Magnetism",
+        "term": "Planned chapter",
+        "story": "A smithy with a lightning rod, and iron filings around a lodestone. Charge runs along the wires like water along ditches.",
+        "science": "Charge, current, voltage, resistance and magnetic fields, and how generators and motors work."
+      }
+    }
+  ],
+  "roads": [],
+  "flows": []
+}

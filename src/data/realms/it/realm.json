@@ -1,0 +1,16 @@
+{
+  "id": "it",
+  "title": "IT",
+  "order": 1,
+  "icon": "🖥️",
+  "accent": "#e0a53a",
+  "tagline": "Servers, networks and the cloud as one living village.",
+  "theme": {
+    "ground": "meadow",
+    "background": "#2d5a27"
+  },
+  "labels": {
+    "story": "In the village",
+    "science": "In IT"
+  }
+}

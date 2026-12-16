@@ -1,0 +1,273 @@
+{
+  "id": "cloud",
+  "order": 5,
+  "title": "Cloud computing",
+  "buildings": [
+    {
+      "id": "cloud-cottage",
+      "kind": "cottage",
+      "label": "Your Cottage",
+      "at": {
+        "x": 200,
+        "y": 1400
+      },
+      "info": {
+        "title": "Your Cottage",
+        "term": "The customer (your company)",
+        "story": "In the old days you had to build your own manor (the virtualisation district) before you could bake a single loaf. Now your cottage simply rents whatever it needs from the Royal Estate.",
+        "science": "Before the cloud, a company bought and ran its own servers in its own data center, with months of waiting and a large upfront cost. With the cloud it rents computing as a service and pays for what it uses."
+      }
+    },
+    {
+      "id": "guildhall",
+      "kind": "guildhall",
+      "label": "Guild Hall",
+      "at": {
+        "x": 520,
+        "y": 1400
+      },
+      "info": {
+        "title": "The Guild Hall",
+        "term": "Cloud console and API (self-service)",
+        "story": "A counter with a menu of everything the Estate offers: land, furnished bakeries, ready-made bread. You pick an item, the clerk writes it down, and the order is on its way in minutes, with no meeting needed.",
+        "science": "The cloud portal, command line and API let customers order virtual machines, databases, storage and networks themselves. Tools such as Terraform do the same from code (infrastructure as code). The menu has three tiers: IaaS (rent the land), PaaS (rent a ready bakery) and SaaS (buy the bread)."
+      }
+    },
+    {
+      "id": "estate",
+      "kind": "estate",
+      "label": "The Royal Estate",
+      "at": {
+        "x": 930,
+        "y": 1400
+      },
+      "info": {
+        "title": "The Royal Estate",
+        "term": "Cloud provider (AWS, Azure, Google Cloud, OCI)",
+        "story": "A vast estate with more manors, towers and guest houses than the first district could dream of, shared by thousands of customers who never meet one another. The Estate looks after the buildings, the roads, the water and the guards.",
+        "science": "A cloud provider runs huge data centers in many regions and availability zones, and shares their hardware between customers (multi-tenancy) using the same virtualisation you saw earlier. The provider looks after the hardware and the facility. The customer looks after what runs on top of it: this is the shared responsibility model."
+      }
+    },
+    {
+      "id": "instance-1",
+      "kind": "bakery",
+      "label": "Your Bakery",
+      "at": {
+        "x": 1280,
+        "y": 1400
+      },
+      "info": {
+        "title": "Your Bakery",
+        "term": "Compute instance running your application",
+        "story": "The bakery on the Estate that is yours alone. It is built from the Estate's bricks, and it bakes your bread.",
+        "science": "A virtual machine or container started in the cloud, running your own application. It was ready in minutes and you can delete it just as quickly."
+      }
+    },
+    {
+      "id": "instance-2",
+      "kind": "bakery",
+      "label": "Extra Bakery",
+      "at": {
+        "x": 1530,
+        "y": 1400
+      },
+      "info": {
+        "title": "The Extra Bakery",
+        "term": "Autoscaling",
+        "story": "When the queue at your bakery grows too long on market day, a second bakery opens within minutes. When the crowd goes home, it closes and the rent stops.",
+        "science": "Autoscaling adds instances when demand rises and removes them when it falls. This is elasticity: you pay for the peak only while the peak lasts, instead of owning enough servers for it all year."
+      }
+    },
+    {
+      "id": "counting",
+      "kind": "shop",
+      "label": "Counting House",
+      "at": {
+        "x": 520,
+        "y": 1620
+      },
+      "info": {
+        "title": "The Counting House",
+        "term": "Billing and metering (pay-as-you-go)",
+        "story": "A clerk counts every hour each building is used and every sack that leaves the Estate, and sends your cottage an exact bill at the end of the month. If you use nothing, you pay nothing.",
+        "science": "Cloud billing is metered: per second of compute, per gigabyte stored, per request. Costs move from capital spending (buying hardware) to operating spending (renting), and the bill needs watching, because forgotten resources keep costing money."
+      }
+    }
+  ],
+  "roads": [
+    {
+      "id": "road-portal",
+      "from": "cloud-cottage",
+      "to": "guildhall",
+      "info": {
+        "title": "The High Street",
+        "term": "The internet and API calls",
+        "story": "Your cottage reaches the Guild Hall over the public road. There is no need to travel to the Estate itself.",
+        "science": "Customers reach the cloud over the internet, a private link or a VPN, using the console or API calls."
+      }
+    },
+    {
+      "id": "road-royal",
+      "from": "guildhall",
+      "to": "estate",
+      "info": {
+        "title": "The Royal Road",
+        "term": "Provider control plane",
+        "story": "The Guild Hall passes your order to the Estate over its own road, closed to the public.",
+        "science": "Behind the portal is the provider's control plane: it checks the order, finds free capacity and starts the work."
+      }
+    },
+    {
+      "id": "road-inst-1",
+      "from": "estate",
+      "to": "instance-1",
+      "info": {
+        "title": "The Delivery Road",
+        "term": "Provisioning",
+        "story": "Bricks, timber and workers travel from the Estate to your bakery site.",
+        "science": "Provisioning allocates CPU, memory and storage from the provider's pool to your instance."
+      }
+    },
+    {
+      "id": "road-inst-2",
+      "from": "instance-1",
+      "to": "instance-2",
+      "info": {
+        "title": "The Extension Road",
+        "term": "Scaling out",
+        "story": "The road to the second bakery. It is short because the Estate is close, and the Estate is quick.",
+        "science": "Because capacity is already there, scaling out takes minutes, not the weeks it takes to buy and install a server."
+      }
+    },
+    {
+      "id": "road-pay",
+      "from": "cloud-cottage",
+      "to": "counting",
+      "info": {
+        "title": "The Payment Road",
+        "term": "Invoices and payment",
+        "story": "The monthly bill comes along this road and the payment goes back.",
+        "science": "Customers get an itemised invoice or a prepaid credit balance, with budgets and alerts to avoid surprises."
+      },
+      "via": [
+        {
+          "x": 200,
+          "y": 1620
+        }
+      ]
+    },
+    {
+      "id": "road-usage",
+      "from": "estate",
+      "to": "counting",
+      "info": {
+        "title": "The Tally Road",
+        "term": "Usage metering",
+        "story": "The Estate sends the tally boards to the Counting House. Every hour of use is on them.",
+        "science": "The provider records how long each resource ran and how much it used. This is the raw data from which the bill is built."
+      },
+      "via": [
+        {
+          "x": 930,
+          "y": 1620
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow-order",
+      "stops": [
+        "cloud-cottage",
+        "guildhall"
+      ],
+      "cargoForward": "request",
+      "cargoBack": "ack",
+      "pauseMs": 1200,
+      "speed": 100,
+      "workers": 1,
+      "info": {
+        "title": "An Order",
+        "term": "Request through the console or API",
+        "story": "\"One bakery, please, with a bigger oven.\" The clerk stamps the order and the runner goes home.",
+        "science": "An order or API call: what you want, how much and where. It needs no sales call and no purchase order."
+      }
+    },
+    {
+      "id": "flow-provision",
+      "stops": [
+        "guildhall",
+        "estate"
+      ],
+      "cargoForward": "request",
+      "cargoBack": "resources",
+      "pauseMs": 1500,
+      "speed": 100,
+      "workers": 1,
+      "info": {
+        "title": "The Order Reaches the Estate",
+        "term": "Provisioning request",
+        "story": "The order goes to the Estate, and the Estate's runner comes back with bricks and materials for the build.",
+        "science": "The control plane reserves capacity on a physical host and prepares what the new instance needs."
+      },
+      "startDelayMs": 1800
+    },
+    {
+      "id": "flow-deliver",
+      "stops": [
+        "estate",
+        "instance-1"
+      ],
+      "cargoForward": "resources",
+      "cargoBack": "ack",
+      "pauseMs": 1400,
+      "speed": 105,
+      "workers": 1,
+      "info": {
+        "title": "Materials for Your Bakery",
+        "term": "Instance launch",
+        "story": "The materials arrive at your bakery's site and the builder confirms them.",
+        "science": "The instance starts from an image, attaches its disk and network, and reports that it is ready."
+      },
+      "startDelayMs": 3500
+    },
+    {
+      "id": "flow-scale",
+      "stops": [
+        "estate",
+        "instance-2"
+      ],
+      "cargoForward": "resources",
+      "cargoBack": "ack",
+      "pauseMs": 5000,
+      "speed": 100,
+      "workers": 1,
+      "info": {
+        "title": "The Second Bakery Opens",
+        "term": "Autoscaling event",
+        "story": "A runner leaves late for the new bakery, because it opens only when it's needed. He waits at the site for a long time before heading back: the bakery will close again when the crowd goes.",
+        "science": "Monitoring notices rising load and a scaling rule adds capacity. When load falls, the rule removes it again. The long wait stands for a temporary instance."
+      },
+      "startDelayMs": 7000
+    },
+    {
+      "id": "flow-meter",
+      "stops": [
+        "estate",
+        "counting"
+      ],
+      "cargoForward": "usage",
+      "cargoBack": "coin",
+      "pauseMs": 2200,
+      "speed": 95,
+      "workers": 1,
+      "info": {
+        "title": "The Tally Boards",
+        "term": "Metering",
+        "story": "A runner brings the tally boards from the Estate to the Counting House and returns with coins: the Estate's income.",
+        "science": "Usage records flow to the billing system, which turns them into charges. The payment flows the other way."
+      },
+      "startDelayMs": 4500
+    }
+  ]
+}
