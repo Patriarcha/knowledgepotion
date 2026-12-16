@@ -1,0 +1,178 @@
+import { Container, Graphics, Rectangle, Text } from 'pixi.js';
+import type { FederatedPointerEvent } from 'pixi.js';
+import type { BuildingDef } from '../types';
+
+export interface BuildingHandle {
+  view: Container;
+  /** Bounding box in world coordinates (used to place the speech bubble). */
+  bounds: { left: number; top: number; right: number; bottom: number };
+  setSelected(selected: boolean): void;
+  update(dt: number, time: number): void;
+}
+
+const OUTLINE = 0x4a3220;
+
+// All drawing happens around the origin = bottom centre of the building (the door).
+
+function drawBakery(): { body: Graphics; hit: Rectangle; width: number } {
+  const g = new Graphics();
+  g.ellipse(14, -2, 108, 20).fill({ color: 0x000000, alpha: 0.24 });
+
+  // Walls with timber frame.
+  g.rect(-85, -62, 170, 62).fill(0xf3e2b8).stroke({ width: 3, color: OUTLINE });
+  for (const x of [-85, -28, 28, 85]) g.rect(x - 3, -62, 6, 62).fill(0x7a5230);
+  g.rect(-85, -34, 170, 5).fill(0x7a5230);
+
+  // Door.
+  g.roundRect(-18, -48, 36, 48, 8).fill(0x6b3f1f).stroke({ width: 2.5, color: OUTLINE });
+  g.moveTo(0, -46).lineTo(0, 0).stroke({ width: 1.5, color: 0x3d2310 });
+  g.circle(10, -22, 2.2).fill(0xe8c15a);
+
+  // Windows.
+  for (const x of [-68, 42]) {
+    g.rect(x, -52, 26, 24).fill(0x9fd3e8).stroke({ width: 2.5, color: OUTLINE });
+    g.moveTo(x + 13, -52).lineTo(x + 13, -28).moveTo(x, -40).lineTo(x + 26, -40);
+    g.stroke({ width: 1.5, color: OUTLINE });
+  }
+
+  // Roof: lighter front slope, darker back slope, ridge, tile lines.
+  g.poly([-100, -54, 100, -54, 90, -102, -90, -102]).fill(0xc7432f).stroke({ width: 3, color: 0x5c1d12 });
+  g.poly([-90, -102, 90, -102, 79, -134, -79, -134]).fill(0xa0301f).stroke({ width: 3, color: 0x5c1d12 });
+  for (const y of [-66, -78, -90]) g.moveTo(-96 + (y + 54) * -0.2, y).lineTo(96 - (y + 54) * -0.2, y);
+  g.stroke({ width: 1.5, color: 0x7d2417, alpha: 0.55 });
+  g.moveTo(-90, -102).lineTo(90, -102).stroke({ width: 4, color: 0x7d2417 });
+  // Eave shadow on the wall.
+  g.rect(-92, -54, 184, 7).fill({ color: 0x000000, alpha: 0.2 });
+
+  // Chimney.
+  g.rect(40, -152, 20, 36).fill(0x9a8f86).stroke({ width: 2.5, color: OUTLINE });
+  g.rect(36, -157, 28, 7).fill(0x6f665f).stroke({ width: 2, color: OUTLINE });
+
+  // Basket of bread by the door.
+  g.ellipse(58, -6, 17, 8).fill(0x9a6a35).stroke({ width: 2, color: OUTLINE });
+  for (const [x, y] of [[50, -11], [58, -13], [66, -11]]) {
+    g.ellipse(x, y, 6, 4).fill(0xdba24d).stroke({ width: 1.5, color: 0x8a5a1f });
+  }
+
+  return { body: g, hit: new Rectangle(-102, -136, 204, 140), width: 170 };
+}
+
+function drawGranary(): { body: Graphics; hit: Rectangle; width: number } {
+  const g = new Graphics();
+  g.ellipse(14, -2, 116, 21).fill({ color: 0x000000, alpha: 0.24 });
+
+  // Stone foundation + plank walls.
+  g.rect(-92, -14, 184, 14).fill(0x8f8f88).stroke({ width: 3, color: OUTLINE });
+  for (let x = -76; x < 92; x += 30) g.moveTo(x, -14).lineTo(x, 0);
+  g.stroke({ width: 1.5, color: 0x5d5d57 });
+  g.rect(-84, -62, 168, 48).fill(0xb98a56).stroke({ width: 3, color: OUTLINE });
+  for (let x = -70; x < 84; x += 14) g.moveTo(x, -62).lineTo(x, -14);
+  g.stroke({ width: 1.5, color: 0x8f6538, alpha: 0.7 });
+
+  // Big double door with cross braces.
+  g.rect(-32, -54, 64, 54).fill(0x7a4a24).stroke({ width: 3, color: OUTLINE });
+  g.moveTo(0, -54).lineTo(0, 0);
+  g.moveTo(-30, -52).lineTo(-2, -4).moveTo(-2, -52).lineTo(-30, -4);
+  g.moveTo(2, -52).lineTo(30, -4).moveTo(30, -52).lineTo(2, -4);
+  g.stroke({ width: 2, color: 0x4a2a12 });
+
+  // Thatched roof.
+  g.poly([-102, -56, 102, -56, 92, -108, -92, -108]).fill(0xdcb54f).stroke({ width: 3, color: 0x6b4e12 });
+  g.poly([-92, -108, 92, -108, 80, -144, -80, -144]).fill(0xb8902f).stroke({ width: 3, color: 0x6b4e12 });
+  for (let x = -90; x <= 90; x += 11) {
+    const k = x / 102;
+    g.moveTo(x, -58).lineTo(x * 0.9 + k * 0, -104);
+  }
+  g.stroke({ width: 1.4, color: 0x9a7420, alpha: 0.55 });
+  g.roundRect(-94, -112, 188, 9, 4).fill(0xa07a25).stroke({ width: 2, color: 0x6b4e12 });
+  g.rect(-102, -56, 204, 7).fill({ color: 0x000000, alpha: 0.18 });
+
+  // Hay-loft hatch on the front slope.
+  g.rect(-13, -92, 26, 22).fill(0x6b4a2b).stroke({ width: 2.5, color: OUTLINE });
+  g.moveTo(-13, -81).lineTo(13, -81).stroke({ width: 1.5, color: 0x3d2310 });
+
+  // Sacks and a barrel.
+  for (const [x, y] of [[64, -6], [82, -8], [72, -19]]) {
+    g.ellipse(x, y, 11, 10).fill(0xe8dcb4).stroke({ width: 2, color: 0x8a7a50 });
+    g.rect(x - 3, y - 12, 6, 4).fill(0xb89a55);
+  }
+  g.rect(-82, -26, 20, 26).fill(0x8a5a2b).stroke({ width: 2, color: OUTLINE });
+  g.ellipse(-72, -26, 10, 4).fill(0xa87638).stroke({ width: 1.5, color: OUTLINE });
+  g.moveTo(-82, -17).lineTo(-62, -17).moveTo(-82, -8).lineTo(-62, -8).stroke({ width: 2, color: 0x3d2310 });
+
+  return { body: g, hit: new Rectangle(-104, -146, 208, 150), width: 184 };
+}
+
+export function createBuilding(def: BuildingDef, onSelect: (e: FederatedPointerEvent) => void): BuildingHandle {
+  const view = new Container();
+  const { body, hit, width } = def.kind === 'bakery' ? drawBakery() : drawGranary();
+
+  // Selection ring on the ground, behind the building.
+  const ring = new Graphics();
+  ring.ellipse(0, -2, width * 0.66, 26).stroke({ width: 5, color: 0xffe27a });
+  ring.visible = false;
+
+  const label = new Text({
+    text: def.label,
+    style: {
+      fontFamily: 'Georgia, serif',
+      fontSize: 17,
+      fontWeight: 'bold',
+      fill: 0xfff6dc,
+      stroke: { color: 0x3b2a18, width: 4, join: 'round' },
+    },
+  });
+  label.anchor.set(0.5, 0);
+  label.position.set(0, 26);
+
+  view.addChild(ring, body, label);
+
+  // Smoke puffs from the bakery chimney.
+  const puffs: Graphics[] = [];
+  if (def.kind === 'bakery') {
+    for (let i = 0; i < 6; i++) {
+      const p = new Graphics().circle(0, 0, 8).fill(0xf1f1f1);
+      puffs.push(p);
+      view.addChild(p);
+    }
+  }
+
+  view.position.set(def.position.x, def.position.y);
+  view.zIndex = def.position.y;
+  view.hitArea = hit;
+  view.eventMode = 'static';
+  view.cursor = 'pointer';
+
+  let hovered = false;
+  let selected = false;
+  view.on('pointerover', () => (hovered = true));
+  view.on('pointerout', () => (hovered = false));
+  view.on('pointertap', onSelect);
+
+  let scale = 1;
+  return {
+    view,
+    bounds: {
+      left: def.position.x + hit.x,
+      top: def.position.y + hit.y,
+      right: def.position.x + hit.x + hit.width,
+      bottom: def.position.y + 44, // includes the name label
+    },
+    setSelected(s: boolean) {
+      selected = s;
+      ring.visible = s;
+    },
+    update(dt: number, time: number) {
+      scale += ((hovered ? 1.035 : 1) - scale) * Math.min(1, dt * 14);
+      view.scale.set(scale);
+      if (selected) ring.alpha = 0.65 + 0.35 * Math.sin(time * 5);
+
+      puffs.forEach((p, i) => {
+        const life = (time * 0.32 + i / puffs.length) % 1;
+        p.position.set(50 + Math.sin(life * 6 + i) * 7 + life * 16, -160 - life * 64);
+        p.scale.set(0.5 + life * 1.3);
+        p.alpha = (1 - life) * 0.75;
+      });
+    },
+  };
+}
