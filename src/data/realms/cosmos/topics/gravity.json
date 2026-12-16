@@ -1,0 +1,247 @@
+{
+  "id": "gravity",
+  "order": 3,
+  "title": "Gravity and Black Holes",
+  "branch": "gravity",
+  "buildings": [
+    {
+      "id": "cstar",
+      "kind": "star",
+      "label": "Companion Star",
+      "at": {
+        "x": 3250,
+        "y": 800
+      },
+      "info": {
+        "title": "The Companion Star",
+        "term": "Binary star system",
+        "story": "A star that circles the black hole like a dog around its owner. It does not fall in, but the black hole keeps tugging at its outer layers, and a thin stream of gas is pulled off it.",
+        "science": "Many stars have a partner and orbit a common centre of mass. When one partner is a black hole, gas pulled from the star can flow towards it. This is how some black holes, such as Cygnus X-1, give themselves away."
+      }
+    },
+    {
+      "id": "hole",
+      "kind": "blackhole",
+      "label": "The Black Hole",
+      "at": {
+        "x": 3750,
+        "y": 800
+      },
+      "info": {
+        "title": "The Black Hole",
+        "term": "Black hole, event horizon, accretion disk",
+        "story": "This is where the map ends. It is not a place with a door, but a point of no return. Everything nearby circles faster and faster, and anything that crosses the edge never comes back out, not even light. Watch the glowing gas: the closer it gets, the faster and hotter it goes, until it vanishes.",
+        "science": "A black hole is a region where gravity is so strong that the speed needed to escape is greater than the speed of light. Its edge is the event horizon. A black hole with the mass of the Sun would be only about 3 km across. Most form when a very massive star collapses. Falling gas forms a hot, bright accretion disk that shines strongly in X-rays: that light comes from outside the horizon."
+      }
+    },
+    {
+      "id": "obs",
+      "kind": "station",
+      "label": "Observatory Station",
+      "at": {
+        "x": 4250,
+        "y": 800
+      },
+      "info": {
+        "title": "The Observatory Station",
+        "term": "Telescopes, X-ray and radio observation",
+        "story": "A black hole gives off no light of its own, so nobody can see it directly. The astronomers on this station watch what it does to everything around it.",
+        "science": "We find black holes by their effects: stars orbiting something invisible (as at the centre of our galaxy), X-rays from hot gas, and gravitational waves from two black holes merging, first detected by LIGO in 2015. In 2019 the Event Horizon Telescope took the first picture of a black hole's shadow, in the galaxy M87."
+      }
+    },
+    {
+      "id": "home",
+      "kind": "planet",
+      "label": "Home",
+      "at": {
+        "x": 4250,
+        "y": 1130
+      },
+      "info": {
+        "title": "Home",
+        "term": "Earth, the observer",
+        "story": "Home is far away. The crews and instruments come from here, and everything the station learns is sent back to be studied.",
+        "science": "The nearest known black holes are thousands of light years from Earth, far too far for any spacecraft to visit. All we know about them comes from light, radio waves and gravitational waves that travel here, and from computer models of gravity."
+      }
+    }
+  ],
+  "roads": [
+    {
+      "id": "route-lens",
+      "from": "cstar",
+      "to": "obs",
+      "via": [
+        {
+          "x": 3333,
+          "y": 875
+        },
+        {
+          "x": 3417,
+          "y": 936
+        },
+        {
+          "x": 3500,
+          "y": 984
+        },
+        {
+          "x": 3583,
+          "y": 1018
+        },
+        {
+          "x": 3667,
+          "y": 1038
+        },
+        {
+          "x": 3750,
+          "y": 1045
+        },
+        {
+          "x": 3833,
+          "y": 1038
+        },
+        {
+          "x": 3917,
+          "y": 1018
+        },
+        {
+          "x": 4000,
+          "y": 984
+        },
+        {
+          "x": 4083,
+          "y": 936
+        },
+        {
+          "x": 4167,
+          "y": 875
+        }
+      ],
+      "info": {
+        "title": "The Bent Lane",
+        "term": "Gravitational lensing",
+        "story": "Look at the shape of this lane. It would run straight, but it curves down and around the black hole, and so does the light that travels it.",
+        "science": "Mass bends space and time, and light follows the bend. This is gravitational lensing. Einstein predicted it in 1915, and in 1919 starlight bent by the Sun was measured during an eclipse. Near a black hole the bending is so strong that light can even loop around it, and we see the far side of its disk."
+      }
+    },
+    {
+      "id": "route-orbit",
+      "from": "obs",
+      "to": "hole",
+      "via": [
+        {
+          "x": 4188,
+          "y": 822
+        },
+        {
+          "x": 4125,
+          "y": 838
+        },
+        {
+          "x": 4062,
+          "y": 847
+        },
+        {
+          "x": 4000,
+          "y": 850
+        },
+        {
+          "x": 3938,
+          "y": 847
+        },
+        {
+          "x": 3875,
+          "y": 838
+        },
+        {
+          "x": 3812,
+          "y": 822
+        }
+      ],
+      "info": {
+        "title": "The Safe Orbit Lane",
+        "term": "Orbits and escape velocity",
+        "story": "The lane stops at a safe distance. Far out, a probe can go round and come back as it likes. Too close, and no engine is strong enough to get it out.",
+        "science": "Far from a black hole, orbits work like around any star. The closest stable orbit is about 3 times the radius of the horizon; closer in, nothing can orbit and everything spirals in. Escape velocity rises towards the horizon, where it reaches the speed of light."
+      }
+    },
+    {
+      "id": "route-home",
+      "from": "obs",
+      "to": "home",
+      "via": [
+        {
+          "x": 4250,
+          "y": 960
+        }
+      ],
+      "info": {
+        "title": "The Home Link",
+        "term": "Communication across space",
+        "story": "A long road to a far-away home. It is used for crews, supplies and instruments, not for messages: messages go faster by radio.",
+        "science": "Radio signals travel at the speed of light and can bridge any distance, but a trip to even the nearest black hole would take light thousands of years. That is why observing, not visiting, is how black holes are studied."
+      }
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow-lens",
+      "stops": [
+        "cstar",
+        "obs"
+      ],
+      "cargoForward": "light",
+      "cargoBack": "signal",
+      "speed": 110,
+      "pauseMs": 1000,
+      "workers": 2,
+      "startDelayMs": 0,
+      "worker": "sail",
+      "info": {
+        "title": "Starlight Around the Hole",
+        "term": "Gravitational lensing",
+        "story": "The sails carry the light of the companion star along the bent lane to the station, and bring the astronomers' notes back. The light does not come straight: it goes round the dark.",
+        "science": "Light from a star behind or beside a black hole is bent on its way to us. The same effect, from any heavy object, lets us see distant galaxies magnified, and is used to weigh invisible dark matter."
+      }
+    },
+    {
+      "id": "flow-orbit",
+      "stops": [
+        "obs",
+        "hole"
+      ],
+      "cargoForward": "payload",
+      "cargoBack": "signal",
+      "speed": 95,
+      "pauseMs": 1700,
+      "workers": 1,
+      "startDelayMs": 1200,
+      "worker": "probe",
+      "info": {
+        "title": "A Probe at a Safe Distance",
+        "term": "Orbit and measurement",
+        "story": "The probe flies out and stops at the edge of the safe lane. It measures how fast the gas is circling and radios the numbers home, then returns. It must never cross the line.",
+        "science": "The speed of gas or stars in orbit tells us the mass of what they orbit (from Kepler's laws and Newton's gravity). That is how the mass of black holes is found: by watching things go round them."
+      }
+    },
+    {
+      "id": "flow-crew",
+      "stops": [
+        "obs",
+        "home"
+      ],
+      "cargoForward": "payload",
+      "cargoBack": "sample",
+      "speed": 100,
+      "pauseMs": 1200,
+      "workers": 1,
+      "startDelayMs": 600,
+      "worker": "rocket",
+      "info": {
+        "title": "Crews and Instruments",
+        "term": "Supply line",
+        "story": "Rockets bring new instruments and crews to the station, and take the finished results home.",
+        "science": "Observatories in space avoid the blur of Earth's atmosphere and can see X-rays and gamma rays, which the air blocks. Several space telescopes are devoted to studying black holes."
+      }
+    }
+  ]
+}

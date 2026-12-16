@@ -187,9 +187,9 @@ function buildRealm(meta: RealmMeta, world: RealmData['world'], parsed: TopicDef
     const ys = t.buildings.map((b) => b.at.y);
     if (xs.length === 0) return { left: 0, top: 0, right: world.width, bottom: world.height };
     return {
-      left: Math.max(0, Math.min(...xs) - 150),
+      left: Math.max(0, Math.min(...xs) - 220),
       right: Math.min(world.width, Math.max(...xs) + 150),
-      top: Math.max(0, Math.min(...ys) - 270),
+      top: Math.max(0, Math.min(...ys) - 330),
       bottom: Math.min(world.height, Math.max(...ys) + 110),
     };
   };

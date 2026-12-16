@@ -37,10 +37,16 @@
       "id": "gravity",
       "title": "Gravity and Black Holes",
       "icon": "🕳️",
-      "summary": "A whirlpool in space: routes bend around it, and anything that gets too close never comes back.",
-      "concept": "Curved spacetime, orbits, escape velocity, event horizons.",
-      "status": "planned",
-      "goods": []
+      "summary": "A black hole with a glowing disk of falling gas bends the routes around it. Probes keep a safe distance and starlight takes the long way round.",
+      "concept": "Gravity, orbits, escape velocity, black holes and gravitational lensing.",
+      "status": "built",
+      "goods": [
+        "light",
+        "signal",
+        "payload",
+        "sample"
+      ],
+      "worker": "probe"
     }
   ]
 }

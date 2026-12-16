@@ -3,6 +3,7 @@ import type { FederatedPointerEvent } from 'pixi.js';
 import { createLightFilter } from './light';
 import { roofTiles, speckle } from './paint';
 import { makeText } from './text';
+import { mulberry32 } from '../util';
 import type { BuildingDef, BuildingKind } from '../types';
 
 export interface BuildingHandle {
@@ -1060,6 +1061,90 @@ function drawStation(): Drawn {
   });
 }
 
+/**
+ * A black hole: a dark sphere ringed by a hot accretion disk. Gas drifts in from the rim,
+ * speeds up as it falls (inner gas orbits faster, as Kepler's laws say), glows hotter and
+ * vanishes at the horizon. The disk is tilted, so its far half passes behind the hole and
+ * its near half in front.
+ */
+function drawBlackHole(): Drawn {
+  const rise = 108;
+  const R = 40; // the event horizon
+  const RIM = 120; // outer edge of the disk
+  const TILT = 0.27;
+
+  const root = new Container();
+  const pad = new Graphics();
+  dockingPad(pad, -(rise - R + 4));
+
+  const hover = new Container();
+  hover.position.set(0, -rise);
+
+  const halo = new Graphics();
+  for (const [r, a] of [[RIM, 0.05], [RIM * 0.8, 0.06], [R + 34, 0.1], [R + 18, 0.14]] as const) halo.circle(0, 0, r).fill({ color: 0xff8a3a, alpha: a });
+
+  // Faint bands of the disk. The upper arc goes behind the hole, the lower arc in front of it.
+  const arc = (g: Graphics, rx: number, from: number, to: number, width: number, color: number, alpha: number): void => {
+    for (let i = 0; i <= 28; i++) {
+      const a = from + ((to - from) * i) / 28;
+      const x = Math.cos(a) * rx;
+      const y = Math.sin(a) * rx * TILT;
+      if (i === 0) g.moveTo(x, y);
+      else g.lineTo(x, y);
+    }
+    g.stroke({ width, color, alpha, cap: 'round' });
+  };
+  const bandsBack = new Graphics();
+  const bandsFront = new Graphics();
+  for (const [rx, w, c, a] of [[112, 12, 0xd2552a, 0.22], [86, 12, 0xff8a3a, 0.3], [62, 9, 0xffc060, 0.4]] as const) {
+    arc(bandsBack, rx, Math.PI, Math.PI * 2, w, c, a);
+    arc(bandsFront, rx, 0, Math.PI, w, c, a);
+  }
+
+  // The horizon and the light that the hole bends around itself.
+  const hole = new Graphics();
+  hole.circle(0, 0, R).fill(0x020206);
+  hole.circle(0, 0, R).stroke({ width: 3.2, color: 0xffe0a8, alpha: 0.95 });
+  arc(hole, R + 11, Math.PI * 1.04, Math.PI * 1.96, 5, 0xffb050, 0.75); // lensed far side of the disk, over the top
+  arc(hole, R + 9, Math.PI * 0.2, Math.PI * 0.8, 3, 0xff8a3a, 0.45);
+
+  // Gas falling in.
+  const back = new Graphics();
+  const front = new Graphics();
+  const rng = mulberry32(77);
+  const gas = Array.from({ length: 84 }, () => ({ a: rng() * Math.PI * 2, s: rng(), k: 0.85 + rng() * 0.3 }));
+  const heat = (u: number): number => {
+    const r = Math.round(255);
+    const g = Math.round(110 + 130 * u);
+    const b = Math.round(40 + 170 * u * u);
+    return (r << 16) | (g << 8) | b;
+  };
+
+  root.addChild(pad, hover);
+  hover.addChild(halo, bandsBack, back, hole, front, bandsFront);
+
+  return {
+    body: root,
+    hit: new Rectangle(-RIM - 8, -(rise + R + 56), 2 * RIM + 16, rise + R + 60),
+    width: 170,
+    animate: (t) => {
+      hover.y = -rise + Math.sin(t * 0.7) * 2;
+      halo.alpha = 0.8 + 0.2 * Math.sin(t * 1.3);
+      back.clear();
+      front.clear();
+      for (const p of gas) {
+        const u = (t * 0.07 * p.k + p.s) % 1; // 0 at the rim, 1 at the horizon
+        const r = RIM - u * (RIM - (R + 4));
+        const ang = p.a + t * 0.9 * Math.pow(RIM / r, 1.5) * 0.4;
+        const sin = Math.sin(ang);
+        const fade = Math.min(1, u * 12) * Math.min(1, (1 - u) * 10);
+        const g = sin > 0 ? front : back;
+        g.circle(Math.cos(ang) * r, sin * r * TILT, 1.3 + u * 1.9).fill({ color: heat(u), alpha: (0.3 + 0.65 * u) * fade });
+      }
+    },
+  };
+}
+
 function drawFarm(): Drawn {
   const g = new Graphics();
   g.ellipse(14, -2, 122, 20).fill({ color: 0x000000, alpha: 0.24 });
@@ -1125,6 +1210,7 @@ const DRAW: Record<BuildingKind, () => Drawn> = {
   redplanet: drawMars,
   gasgiant: drawJupiter,
   station: drawStation,
+  blackhole: drawBlackHole,
 };
 
 // One light for all buildings.
