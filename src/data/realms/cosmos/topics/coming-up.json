@@ -1,36 +1,21 @@
 {
   "id": "cosmos-coming-up",
-  "order": 1,
+  "order": 2,
   "title": "Coming up",
   "buildings": [
     {
       "id": "cosmos-welcome",
       "kind": "signpost",
-      "label": "Welcome to the Orrery Gardens",
+      "label": "Welcome to the Star Map",
       "at": {
         "x": 1000,
         "y": 520
       },
       "info": {
-        "title": "Welcome to the Orrery Gardens",
+        "title": "Welcome to the Star Map",
         "term": "Realm: Cosmos",
-        "story": "A garden where the paths are orbits and the lanterns are stars. The villagers tend planets the way gardeners tend flowers.",
-        "science": "Astronomy and cosmology: how the Solar System, the stars, the galaxies and the universe itself are built, and how they change over time."
-      }
-    },
-    {
-      "id": "cosmos-plan-1",
-      "kind": "signpost",
-      "label": "The Solar System",
-      "at": {
-        "x": 580,
-        "y": 800
-      },
-      "info": {
-        "title": "The Solar System",
-        "term": "Planned chapter",
-        "story": "A sundial in the middle with eight paths circling it, each at its own pace. A runner on the inner path laps the outer ones many times.",
-        "science": "The Sun and the planets, orbits, Kepler's laws, moons and seasons."
+        "story": "A map of the night sky where the paths are flight routes and the lights are whole worlds. Rockets, probes and sails travel them again and again, just as the villagers walked the roads of the first realm.",
+        "science": "Astronomy and cosmology: how the Solar System, the stars, the galaxies and the universe are built, and how we travel and look across such huge distances."
       }
     },
     {
@@ -38,13 +23,13 @@
       "kind": "signpost",
       "label": "The Life of a Star",
       "at": {
-        "x": 860,
+        "x": 720,
         "y": 880
       },
       "info": {
         "title": "The Life of a Star",
         "term": "Planned chapter",
-        "story": "A bonfire that is lit, burns steadily for ages, then swells and collapses. The villagers carry its ash to the next fire.",
+        "story": "A bonfire that is lit, burns steadily for ages, then swells and collapses. Its ash is carried off to build the next star.",
         "science": "Birth in nebulae, nuclear fusion, red giants, supernovae and how heavy elements are made."
       }
     },
@@ -53,8 +38,8 @@
       "kind": "signpost",
       "label": "Galaxies",
       "at": {
-        "x": 1140,
-        "y": 880
+        "x": 1000,
+        "y": 900
       },
       "info": {
         "title": "Galaxies",
@@ -68,8 +53,8 @@
       "kind": "signpost",
       "label": "Gravity and Black Holes",
       "at": {
-        "x": 1420,
-        "y": 800
+        "x": 1280,
+        "y": 880
       },
       "info": {
         "title": "Gravity and Black Holes",

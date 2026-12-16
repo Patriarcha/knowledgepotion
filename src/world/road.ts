@@ -1,6 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
 import type { FederatedPointerEvent } from 'pixi.js';
-import type { Road } from '../types';
+import type { GroundTheme, Road } from '../types';
 import { distToPolyline, mulberry32 } from '../util';
 
 export interface RoadHandle {
@@ -10,18 +10,11 @@ export interface RoadHandle {
 
 const HIT_RADIUS = 24;
 
-export function createRoad(def: Road, onSelect: (e: FederatedPointerEvent) => void): RoadHandle {
-  const view = new Container();
-  const pts = def.points;
+type Pt = { x: number; y: number };
+type Stroker = (g: Graphics, width: number, color: number, alpha?: number) => void;
 
-  const stroke = (g: Graphics, width: number, color: number, alpha = 1): void => {
-    g.moveTo(pts[0].x, pts[0].y);
-    for (let i = 1; i < pts.length; i++) g.lineTo(pts[i].x, pts[i].y);
-    g.stroke({ width, color, alpha, join: 'round', cap: 'round' });
-  };
-
-  // Packed earth with a soft verge, a worn middle and dirt speckle.
-  const body = new Graphics();
+/** Packed earth with a soft verge, a worn middle and dirt speckle. */
+function drawDirt(body: Graphics, pts: Pt[], stroke: Stroker): void {
   stroke(body, 56, 0x2f5f22, 0.16); // shadowed grass at the edge
   stroke(body, 48, 0x5d4a2c, 0.32);
   stroke(body, 41, 0x7a5a36); // dark rim
@@ -57,6 +50,52 @@ export function createRoad(def: Road, onSelect: (e: FederatedPointerEvent) => vo
     }
   }
 
+}
+
+/** A flight route: a faint band of starlight with a bright core and drifting dots. */
+function drawLane(body: Graphics, pts: Pt[], stroke: Stroker): void {
+  stroke(body, 46, 0x6a5acd, 0.07);
+  stroke(body, 30, 0x7a8cff, 0.12);
+  stroke(body, 14, 0x9fb4ff, 0.22);
+  stroke(body, 3.4, 0xcfe0ff, 0.95);
+
+  const rng = mulberry32(41);
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i];
+    const b = pts[i + 1];
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    if (len === 0) continue;
+    const ux = (b.x - a.x) / len;
+    const uy = (b.y - a.y) / len;
+    // Chevrons that show the direction of the route, and dust around it.
+    for (let d = 14; d < len - 6; d += 34) {
+      const x = a.x + ux * d;
+      const y = a.y + uy * d;
+      body.moveTo(x - ux * 5 - uy * 5, y - uy * 5 + ux * 5).lineTo(x, y).lineTo(x - ux * 5 + uy * 5, y - uy * 5 - ux * 5);
+      body.stroke({ width: 1.6, color: 0xffffff, alpha: 0.7, cap: 'round', join: 'round' });
+    }
+    for (let d = 4; d < len; d += 5 + rng() * 8) {
+      const side = (rng() - 0.5) * 38;
+      const x = a.x + ux * d - uy * side;
+      const y = a.y + uy * d + ux * side;
+      body.circle(x, y, 0.6 + rng() * 1.2).fill({ color: rng() > 0.5 ? 0xbfd0ff : 0xffe9b0, alpha: 0.35 + rng() * 0.5 });
+    }
+  }
+}
+
+export function createRoad(def: Road, onSelect: (e: FederatedPointerEvent) => void, ground: GroundTheme = 'meadow'): RoadHandle {
+  const view = new Container();
+  const pts = def.points;
+
+  const stroke = (g: Graphics, width: number, color: number, alpha = 1): void => {
+    g.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) g.lineTo(pts[i].x, pts[i].y);
+    g.stroke({ width, color, alpha, join: 'round', cap: 'round' });
+  };
+
+  const body = new Graphics();
+  if (ground === 'space') drawLane(body, pts, stroke);
+  else drawDirt(body, pts, stroke);
   const glow = new Graphics();
   stroke(glow, 36, 0xffe27a);
   glow.visible = false;

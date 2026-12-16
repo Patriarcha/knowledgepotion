@@ -908,6 +908,158 @@ function drawOracle(): Drawn {
   };
 }
 
+/** The docking pad that every floating world rests on, with a faint beam up to the world. */
+function dockingPad(g: Graphics, topY: number): void {
+  g.ellipse(14, -2, 74, 14).fill({ color: 0x000000, alpha: 0.28 });
+  g.poly([-16, -6, 16, -6, 30, topY, -30, topY]).fill({ color: 0x8fd0ff, alpha: 0.1 });
+  g.ellipse(0, -5, 46, 10).fill(0x2a3350).stroke({ width: 2.2, color: 0x6a7cc0 });
+  g.ellipse(0, -7, 34, 6.5).fill(0x3b4672);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    g.circle(Math.cos(a) * 40, -5 + Math.sin(a) * 8, 1.8).fill(i % 2 ? 0x7ee0ff : 0xffe27a);
+  }
+}
+
+/** A sphere with detail painted inside it, shaded from the upper left. */
+function sphere(r: number, paint: (g: Graphics) => void): Container {
+  const c = new Container();
+  const inside = new Graphics();
+  paint(inside);
+  inside.circle(r * 0.42, r * 0.38, r * 1.12).fill({ color: 0x050816, alpha: 0.38 }); // night side
+  inside.ellipse(-r * 0.38, -r * 0.42, r * 0.34, r * 0.2).fill({ color: 0xffffff, alpha: 0.16 });
+  const clip = new Graphics().circle(0, 0, r).fill(0xffffff);
+  c.addChild(inside, clip);
+  inside.mask = clip;
+  const rim = new Graphics().circle(0, 0, r).stroke({ width: 2.2, color: 0x0c1430, alpha: 0.9 });
+  c.addChild(rim);
+  return c;
+}
+
+function floatingWorld(r: number, rise: number, make: () => Container, halo: number, extra?: (root: Container, hover: Container) => (t: number) => void): Drawn {
+  const root = new Container();
+  const g = new Graphics();
+  dockingPad(g, -(rise - r + 4));
+  const hover = new Container();
+  hover.position.set(0, -rise);
+  const atmos = new Graphics().circle(0, 0, r + 14).fill({ color: halo, alpha: 0.14 }).circle(0, 0, r + 6).fill({ color: halo, alpha: 0.2 });
+  hover.addChild(atmos, make());
+  root.addChild(g, hover);
+  const more = extra?.(root, hover);
+  return {
+    body: root,
+    hit: new Rectangle(-r - 12, -(rise + r + 14), 2 * r + 24, rise + r + 18),
+    width: 150,
+    animate: (t) => {
+      hover.y = -rise + Math.sin(t * 0.9 + r) * 2.4;
+      atmos.alpha = 0.8 + 0.2 * Math.sin(t * 1.7);
+      more?.(t);
+    },
+  };
+}
+
+function drawStar(): Drawn {
+  const r = 70;
+  return floatingWorld(
+    r,
+    98,
+    () => {
+      const c = new Container();
+      const rays = new Graphics();
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2;
+        const len = i % 2 ? r + 18 : r + 30;
+        rays.poly([Math.cos(a - 0.12) * r, Math.sin(a - 0.12) * r, Math.cos(a) * len, Math.sin(a) * len, Math.cos(a + 0.12) * r, Math.sin(a + 0.12) * r]).fill({ color: 0xffb83a, alpha: 0.8 });
+      }
+      const body = new Graphics();
+      body.circle(0, 0, r).fill(0xffc93c).stroke({ width: 2.4, color: 0xb86a14 });
+      body.circle(-6, -6, r * 0.78).fill(0xffdf6a);
+      body.circle(-14, -16, r * 0.4).fill({ color: 0xfff6c0, alpha: 0.6 });
+      for (const [x, y, rr] of [[18, 10, 6], [-22, 18, 4.5], [30, -18, 4], [4, -30, 3.5]] as const) body.ellipse(x, y, rr, rr * 0.7).fill({ color: 0xc07a1a, alpha: 0.55 });
+      c.addChild(rays, body);
+      (c as Container & { rays?: Graphics }).rays = rays;
+      return c;
+    },
+    0xffd36a,
+    (_root, hover) => {
+      const rays = (hover.children[1] as Container & { rays?: Graphics }).rays!;
+      return (t) => {
+        rays.rotation = t * 0.12;
+        rays.alpha = 0.8 + 0.2 * Math.sin(t * 2.1);
+      };
+    },
+  );
+}
+
+function drawEarth(): Drawn {
+  const r = 58;
+  return floatingWorld(r, 82, () => {
+    const s = sphere(r, (g) => {
+      g.circle(0, 0, r).fill(0x2f6fb5);
+      g.circle(-6, -8, r * 0.8).fill(0x3a82cc);
+      g.poly([-34, -22, -20, -36, -4, -30, -10, -14, -22, -4, -34, -8]).fill(0x4f9f48).stroke({ width: 1, color: 0x2f6a2a });
+      g.poly([10, -10, 28, -22, 40, -6, 30, 12, 20, 30, 10, 18]).fill(0x5faa52).stroke({ width: 1, color: 0x2f6a2a });
+      g.poly([-20, 22, -6, 20, -4, 40, -18, 44]).fill(0x4f9f48);
+      g.ellipse(0, -r + 5, 22, 8).fill(0xf4f8ff);
+      g.ellipse(0, r - 5, 18, 6).fill(0xf4f8ff);
+      for (const [x, y, w] of [[-22, -10, 20], [18, 2, 18], [-4, 26, 16], [24, -34, 14]] as const) g.ellipse(x, y, w, 4).fill({ color: 0xffffff, alpha: 0.75 });
+    });
+    return s;
+  }, 0x7ec8ff);
+}
+
+function drawMars(): Drawn {
+  const r = 46;
+  return floatingWorld(r, 70, () => {
+    return sphere(r, (g) => {
+      g.circle(0, 0, r).fill(0xc1502e);
+      g.circle(-5, -6, r * 0.8).fill(0xd2663a);
+      g.poly([-30, 4, -14, -4, 4, 6, -6, 20, -26, 22]).fill({ color: 0x8f3a1e, alpha: 0.55 });
+      g.ellipse(0, -r + 4, 14, 5).fill(0xf4f0ea);
+      for (const [x, y, w] of [[16, 10, 7], [-14, -14, 5], [22, -10, 4], [-2, 28, 5]] as const) {
+        g.ellipse(x, y, w, w * 0.7).fill({ color: 0x7a2a14, alpha: 0.6 }).stroke({ width: 1, color: 0xe08a5a, alpha: 0.6 });
+      }
+    });
+  }, 0xff9a6a);
+}
+
+function drawJupiter(): Drawn {
+  const r = 74;
+  return floatingWorld(r, 100, () => {
+    return sphere(r, (g) => {
+      g.circle(0, 0, r).fill(0xe3c9a0);
+      const bands: [number, number, number][] = [[-70, 16, 0xc79a6a], [-46, 12, 0xf2e2c4], [-28, 16, 0xb97a4a], [-8, 14, 0xefd9b0], [10, 18, 0xc48a56], [34, 12, 0xf0dcb8], [50, 18, 0xb98a5a]];
+      for (const [y, h, c] of bands) g.rect(-r, y, 2 * r, h).fill(c);
+      g.ellipse(24, 22, 15, 9).fill(0xc0502e).stroke({ width: 1.4, color: 0x8a3216 });
+      g.ellipse(24, 22, 7, 4).fill(0xe0784a);
+    });
+  }, 0xffd9a0);
+}
+
+function drawStation(): Drawn {
+  const r = 70;
+  return floatingWorld(r, 80, () => {
+    const c = new Container();
+    const g = new Graphics();
+    // A long truss with big solar wings, a few modules and a dish.
+    g.rect(-70, -3, 140, 6).fill(0x9aa3ad).stroke({ width: 1.6, color: 0x2a3240 });
+    for (const x of [-66, -42, 42, 66]) {
+      g.rect(x - 11, -34, 22, 26).fill(0x2f5fa8).stroke({ width: 1.4, color: 0x1a2f55 });
+      g.rect(x - 11, 8, 22, 26).fill(0x2f5fa8).stroke({ width: 1.4, color: 0x1a2f55 });
+      g.moveTo(x, -34).lineTo(x, -8).moveTo(x, 8).lineTo(x, 34).moveTo(x - 11, -21).lineTo(x + 11, -21).moveTo(x - 11, 21).lineTo(x + 11, 21).stroke({ width: 0.9, color: 0x7aa7e8 });
+    }
+    g.roundRect(-26, -12, 52, 24, 8).fill(0xe6e8ec).stroke({ width: 2, color: 0x2a3240 });
+    g.roundRect(-14, -22, 28, 11, 5).fill(0xf4f5f7).stroke({ width: 1.6, color: 0x2a3240 });
+    g.roundRect(-14, 11, 28, 11, 5).fill(0xcfd3d9).stroke({ width: 1.6, color: 0x2a3240 });
+    for (const x of [-16, -4, 8, 18]) g.circle(x, 0, 2.6).fill(0x7ec8f3).stroke({ width: 1, color: 0x2a3240 });
+    g.moveTo(0, -22).lineTo(0, -36).stroke({ width: 1.6, color: 0x4a5058 });
+    g.moveTo(-9, -46).quadraticCurveTo(0, -30, 9, -46).fill(0xdcdfe4).stroke({ width: 1.4, color: 0x4a5058 });
+    c.addChild(g);
+    return c;
+  }, 0x7ec8ff, (_root, hover) => (t) => {
+    hover.rotation = Math.sin(t * 0.5) * 0.06;
+  });
+}
+
 function drawFarm(): Drawn {
   const g = new Graphics();
   g.ellipse(14, -2, 122, 20).fill({ color: 0x000000, alpha: 0.24 });
@@ -968,6 +1120,11 @@ const DRAW: Record<BuildingKind, () => Drawn> = {
   farm: drawFarm,
   library: drawLibrary,
   oracle: drawOracle,
+  star: drawStar,
+  planet: drawEarth,
+  redplanet: drawMars,
+  gasgiant: drawJupiter,
+  station: drawStation,
 };
 
 // One light for all buildings.

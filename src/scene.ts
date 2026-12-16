@@ -68,7 +68,7 @@ export class Scene {
     // --- Roads (under everything that stands or walks) ---
     const roadsLayer = new Container();
     for (const def of data.roads) {
-      const road = createRoad(def, (e) => hooks.onSelect(this, def.id, def.info, e));
+      const road = createRoad(def, (e) => hooks.onSelect(this, def.id, def.info, e), data.meta.theme.ground);
       this.selectables.set(def.id, road);
       roadsLayer.addChild(road.view);
     }

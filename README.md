@@ -2,11 +2,13 @@
 
 Living top-down worlds that explain STEM. Each science is a **realm** with its own look, chosen from the menu at the top. Click a building, a road or a villager to read what it stands for.
 
-**Slice 8** (this version): the sixth IT district, artificial intelligence (a Library of examples, a Reading Room for training, an Oracle as the model, and a visitor who asks it questions), worked by the Librarian.
+**Slice 9** (this version): the Cosmos realm gets its own routes. Glowing flight lanes (transfer orbits drawn as arcs) link the Sun, Earth, Mars, Jupiter and a Space Station. Rockets, space probes and solar sails travel them instead of villagers, with sunlight, payloads, rock samples and radio signals as cargo.
+
+**Slice 8**: the sixth IT district, artificial intelligence (a Library of examples, a Reading Room for training, an Oracle as the model, and a visitor who asks it questions), worked by the Librarian.
 
 **Slice 7**: every IT topic is now an economic **branch**, like the production chains in Settlers. Each branch has its own worker, with his own look, and his own buildings. The Inventory (button at the top, or key `I`) shows which topic is which branch, and which branches are still only planned.
 
-Realms: IT (six districts, finished), and Physics, Cosmos and Biology (a themed ground and signposts that describe the planned chapters). Keys 1-4 change the realm.
+Realms: IT (six districts, finished), Cosmos (the Solar System), and Physics and Biology (a themed ground and signposts that describe the planned chapters). Keys 1-4 change the realm.
 
 ## The IT branches
 
@@ -143,3 +145,12 @@ Each realm may have a `branches.json`. It is the list shown in the Inventory:
 - To build a planned branch: write a topic with that `branch`, then change its status to `built`.
 - `worker` is one of: citizen, mason, builder, courier, miner, farmer, clerk, baker, fisher, hunter, woodcutter, smith, librarian. A new profession is a new entry in `LOOKS` in `src/world/workers.ts` plus its name in `src/registry.ts`.
 - Realms without workers (Physics, Cosmos, Biology) leave `worker` out and show the icon instead.
+
+## Routes and movers in other realms
+
+The road, the mover and the building look depend on the realm's ground theme and on the worker `kind`:
+
+- `meadow` (IT): dirt roads, people walking. Each profession has a look (`PERSON_KINDS`).
+- `space` (Cosmos): glowing flight lanes with direction chevrons. Movers are spacecraft (`CRAFT_KINDS`: `rocket`, `probe`, `sail`), which hover and flicker their engine instead of walking. Worlds are buildings of kind `star`, `planet`, `redplanet`, `gasgiant` and `station`; each rests on a docking pad.
+- To make a smooth arc between two worlds, give the road many `via` points along a curve (the Cosmos routes were made with a quadratic Bezier).
+- A flow's `worker` may be a person or a craft. Craft appear in the Inventory like any other worker.

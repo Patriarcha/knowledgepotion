@@ -4,13 +4,13 @@
   "order": 3,
   "icon": "🪐",
   "accent": "#8b6cf0",
-  "tagline": "Planets, stars and galaxies as a garden at night.",
+  "tagline": "Planets, stars and galaxies, linked by flight routes.",
   "theme": {
     "ground": "space",
     "background": "#070b1f"
   },
   "labels": {
-    "story": "In the garden",
+    "story": "On the star map",
     "science": "In astronomy"
   }
 }

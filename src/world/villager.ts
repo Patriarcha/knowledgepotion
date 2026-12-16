@@ -50,7 +50,7 @@ export function createVillager(
   const { legL, legR, body: torso } = fig;
 
   const cargoSlot = new Container();
-  cargoSlot.position.set(0, -18);
+  cargoSlot.position.set(0, fig.cargoY ?? -18);
   // One drawing per cargo kind; only the carried one is visible.
   const cargoGfx = new Map<Cargo, Graphics>(CARGO_KINDS.map((k) => [k, drawCargo(k)]));
   for (const g of cargoGfx.values()) cargoSlot.addChild(g);
@@ -116,6 +116,10 @@ export function createVillager(
         waiting -= dt;
         legL.y = legR.y = 0;
         inner.y = 0;
+        if (fig.craft) {
+          inner.y = Math.sin(time * 2.4 + index) * 2;
+          legL.scale.x = 0.5;
+        }
         return;
       }
 
@@ -127,9 +131,15 @@ export function createVillager(
       const p = pointAt(d);
       if (p.dx !== 0) inner.scale.x = p.dx * dir >= 0 ? 1 : -1;
       phase += dt * 13;
-      inner.y = -Math.abs(Math.sin(phase)) * 2.5;
-      legL.y = Math.sin(phase) * 2.5;
-      legR.y = -Math.sin(phase) * 2.5;
+      if (fig.craft) {
+        // Craft glide: a slow bob, and a flame that flickers.
+        inner.y = Math.sin(time * 2.4 + index) * 2;
+        legL.scale.x = 0.9 + 0.5 * Math.abs(Math.sin(phase * 1.3));
+      } else {
+        inner.y = -Math.abs(Math.sin(phase)) * 2.5;
+        legL.y = Math.sin(phase) * 2.5;
+        legR.y = -Math.sin(phase) * 2.5;
+      }
       place();
 
       if (arrived) {

@@ -16,6 +16,10 @@ export const CARGO_LABEL: Record<Cargo, string> = {
   example: 'example',
   verdict: 'verdict',
   answer: 'answer',
+  light: 'sunlight',
+  payload: 'payload',
+  sample: 'sample',
+  signal: 'signal',
 };
 
 /** What the villager holds. Drawn around (0, 0) = the middle of the item. */
@@ -106,6 +110,33 @@ export function drawCargo(kind: Cargo): Graphics {
       g.circle(0, 0, 4).fill(0x5aa7e8).stroke({ width: 1, color: 0x1f4f85 });
       g.circle(0, 0, 1.6).fill(0xffffff);
       g.moveTo(-6, -5).lineTo(6, -5).moveTo(-6, 5).lineTo(6, 5).stroke({ width: 1, color: 0x7aa7d0 });
+      break;
+    case 'light':
+      // A bright ball of light with rays.
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        g.moveTo(Math.cos(a) * 6, Math.sin(a) * 6).lineTo(Math.cos(a) * 11, Math.sin(a) * 11);
+      }
+      g.stroke({ width: 1.6, color: 0xffd23a });
+      g.circle(0, 0, 6).fill(0xfff0a0).stroke({ width: 1.6, color: 0xe8a820 });
+      break;
+    case 'payload':
+      // A cargo crate with a small solar panel: the thing being launched.
+      g.roundRect(-9, -7, 18, 15, 2).fill(0xc9ced4).stroke({ width: 1.8, color: 0x4a5058 });
+      g.rect(-6, -4, 12, 4).fill(0x3b6ea5).stroke({ width: 1, color: 0x1f3f65 });
+      g.moveTo(-9, 3).lineTo(9, 3).stroke({ width: 1, color: 0x4a5058 });
+      g.rect(-2, -12, 4, 5).fill(0xe8c15a).stroke({ width: 1, color: 0x7a5a1f });
+      break;
+    case 'sample':
+      // A rock in a sealed jar.
+      g.roundRect(-8, -9, 16, 18, 4).fill({ color: 0xdff0f5, alpha: 0.7 }).stroke({ width: 1.8, color: 0x5a7a88 });
+      g.rect(-6, -12, 12, 4).fill(0x9a6a3a).stroke({ width: 1.2, color: 0x4a3220 });
+      g.poly([-5, 5, -4, -1, 1, -3, 6, 1, 4, 6]).fill(0xb5603a).stroke({ width: 1, color: 0x5a2a14 });
+      break;
+    case 'signal':
+      // Radio waves from a small dish.
+      g.moveTo(-9, 6).quadraticCurveTo(-9, -4, 1, -4).lineTo(1, 6).fill(0xdcdfe4).stroke({ width: 1.6, color: 0x4a5058 });
+      for (const r of [6, 10, 14]) g.arc(1, 0, r, -0.9, 0.9).stroke({ width: 1.5, color: 0x5aa7e8 });
   }
   return g;
 }

@@ -1,0 +1,355 @@
+{
+  "id": "solar-system",
+  "order": 1,
+  "title": "The Solar System",
+  "branch": "solar",
+  "buildings": [
+    {
+      "id": "sun",
+      "kind": "star",
+      "label": "The Sun",
+      "at": {
+        "x": 1500,
+        "y": 800
+      },
+      "info": {
+        "title": "The Sun",
+        "term": "Star (our local star)",
+        "story": "Every route on this map starts near the Sun, because everything else here is held by it. It is by far the biggest thing on the map: all the planets together would be a speck beside it.",
+        "science": "The Sun holds 99.8% of the mass of the Solar System, and its gravity keeps every planet in orbit. In its core, hydrogen is fused into helium, which releases the energy we see as sunlight. It is about 150 million km from Earth."
+      }
+    },
+    {
+      "id": "earth",
+      "kind": "planet",
+      "label": "Earth",
+      "at": {
+        "x": 1950,
+        "y": 800
+      },
+      "info": {
+        "title": "Earth",
+        "term": "Third planet, 1 AU",
+        "story": "Earth is the busiest harbour on the map: rockets leave from here, and every route home ends here. It is the only world on the map where anyone is known to live.",
+        "science": "Earth orbits the Sun at 1 astronomical unit (AU, about 150 million km) once every 365 days, at nearly 30 km/s. Its distance from the Sun lets water stay liquid on the surface, which life needs. All our spacecraft are launched from here."
+      }
+    },
+    {
+      "id": "mars",
+      "kind": "redplanet",
+      "label": "Mars",
+      "at": {
+        "x": 2350,
+        "y": 800
+      },
+      "info": {
+        "title": "Mars",
+        "term": "Fourth planet, 1.5 AU",
+        "story": "A red, dusty stop on the way out. The rockets that come here carry a rover and go home with a jar of rock.",
+        "science": "Mars is red because its dust is rich in iron oxide (rust). It is about half the size of Earth, has a thin atmosphere, polar ice caps and the biggest volcano known (Olympus Mons). A year there lasts 687 Earth days, and rovers have been exploring it for over two decades."
+      }
+    },
+    {
+      "id": "jupiter",
+      "kind": "gasgiant",
+      "label": "Jupiter",
+      "at": {
+        "x": 2800,
+        "y": 800
+      },
+      "info": {
+        "title": "Jupiter",
+        "term": "Fifth planet, 5.2 AU",
+        "story": "The end of the line on this map, and the biggest world on it. Nobody can land there: it has no ground to land on, so the probes just watch it and send their pictures home.",
+        "science": "Jupiter is a gas giant: mostly hydrogen and helium, with no solid surface. It is more than twice as massive as all the other planets together. Its Great Red Spot is a storm larger than Earth that has lasted for centuries. One orbit takes almost 12 years."
+      }
+    },
+    {
+      "id": "station",
+      "kind": "station",
+      "label": "Space Station",
+      "at": {
+        "x": 1950,
+        "y": 1120
+      },
+      "info": {
+        "title": "The Space Station",
+        "term": "Low Earth orbit",
+        "story": "A little town in the sky, always close to Earth. A new crew and fresh supplies arrive by rocket, and experiments and rubbish come back down.",
+        "science": "The International Space Station orbits about 400 km above Earth at 7.7 km/s, so it circles the planet roughly every 90 minutes and the crew see about 16 sunrises a day. It does not float because there is no gravity: it is falling around Earth all the time, and so are the crew."
+      }
+    }
+  ],
+  "roads": [
+    {
+      "id": "route-sun-earth",
+      "from": "sun",
+      "to": "earth",
+      "via": [
+        {
+          "x": 1537,
+          "y": 831
+        },
+        {
+          "x": 1575,
+          "y": 856
+        },
+        {
+          "x": 1612,
+          "y": 875
+        },
+        {
+          "x": 1650,
+          "y": 889
+        },
+        {
+          "x": 1687,
+          "y": 897
+        },
+        {
+          "x": 1725,
+          "y": 900
+        },
+        {
+          "x": 1762,
+          "y": 897
+        },
+        {
+          "x": 1800,
+          "y": 889
+        },
+        {
+          "x": 1838,
+          "y": 875
+        },
+        {
+          "x": 1875,
+          "y": 856
+        },
+        {
+          "x": 1912,
+          "y": 831
+        }
+      ],
+      "info": {
+        "title": "The Sunlight Lane",
+        "term": "Light travel time",
+        "story": "A short, bright lane. Light runs along it faster than anything, but even so the trip from the Sun to Earth is not instant.",
+        "science": "Light takes about 8 minutes and 20 seconds to cover the 150 million km between the Sun and Earth. So you always see the Sun as it was 8 minutes ago. Light is the fastest thing there is: about 300,000 km every second."
+      }
+    },
+    {
+      "id": "route-earth-mars",
+      "from": "earth",
+      "to": "mars",
+      "via": [
+        {
+          "x": 1983,
+          "y": 831
+        },
+        {
+          "x": 2017,
+          "y": 856
+        },
+        {
+          "x": 2050,
+          "y": 875
+        },
+        {
+          "x": 2083,
+          "y": 889
+        },
+        {
+          "x": 2117,
+          "y": 897
+        },
+        {
+          "x": 2150,
+          "y": 900
+        },
+        {
+          "x": 2183,
+          "y": 897
+        },
+        {
+          "x": 2217,
+          "y": 889
+        },
+        {
+          "x": 2250,
+          "y": 875
+        },
+        {
+          "x": 2283,
+          "y": 856
+        },
+        {
+          "x": 2317,
+          "y": 831
+        }
+      ],
+      "info": {
+        "title": "The Mars Route",
+        "term": "Transfer orbit",
+        "story": "This curved route is not the shortest line, and it is not meant to be. The rockets set off along the bend at the right moment and drift to Mars.",
+        "science": "Spacecraft do not fly straight to a planet: both worlds move. A Hohmann transfer orbit is an ellipse that touches Earth's orbit at one end and Mars's at the other. It uses the least fuel but only works at a launch window that comes about every 26 months. The trip takes around 7 months."
+      }
+    },
+    {
+      "id": "route-mars-jupiter",
+      "from": "mars",
+      "to": "jupiter",
+      "via": [
+        {
+          "x": 2387,
+          "y": 832
+        },
+        {
+          "x": 2425,
+          "y": 858
+        },
+        {
+          "x": 2462,
+          "y": 879
+        },
+        {
+          "x": 2500,
+          "y": 893
+        },
+        {
+          "x": 2538,
+          "y": 902
+        },
+        {
+          "x": 2575,
+          "y": 905
+        },
+        {
+          "x": 2612,
+          "y": 902
+        },
+        {
+          "x": 2650,
+          "y": 893
+        },
+        {
+          "x": 2688,
+          "y": 879
+        },
+        {
+          "x": 2725,
+          "y": 858
+        },
+        {
+          "x": 2762,
+          "y": 832
+        }
+      ],
+      "info": {
+        "title": "The Outer Route",
+        "term": "Gravity assist",
+        "story": "The long road to Jupiter runs past Mars. A probe on it doesn't stop: it swings by and gets a push, as if the planet were flinging it onward.",
+        "science": "In a gravity assist, a spacecraft passes close to a moving planet and borrows a little of its orbital speed, which saves fuel. It was used by many missions, from Voyager to the probes that visited Jupiter and Saturn."
+      }
+    },
+    {
+      "id": "route-earth-station",
+      "from": "earth",
+      "to": "station",
+      "via": [
+        {
+          "x": 1950,
+          "y": 940
+        }
+      ],
+      "info": {
+        "title": "The Ladder to Orbit",
+        "term": "Launch to low Earth orbit",
+        "story": "The shortest route on the map, and the busiest. The way up is steep and takes real effort: most of a rocket's fuel is spent on this first stretch.",
+        "science": "Reaching low Earth orbit needs about 9.4 km/s of speed, counting the losses to air and gravity. A rocket must go sideways very fast, not only up, otherwise it falls straight back. It takes about 8 to 9 minutes to get there."
+      }
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow-sunlight",
+      "stops": [
+        "sun",
+        "earth"
+      ],
+      "cargoForward": "light",
+      "cargoBack": "light",
+      "speed": 120,
+      "pauseMs": 900,
+      "workers": 2,
+      "startDelayMs": 0,
+      "worker": "sail",
+      "info": {
+        "title": "Sails on the Sunlight",
+        "term": "Solar sail",
+        "story": "These little ships need no fuel. The big thin sail catches the light itself, and the light pushes them along the lane to Earth.",
+        "science": "Light carries a tiny push, called radiation pressure. A very large, very thin sail can use it to accelerate a spacecraft slowly but without any fuel. Japan's IKAROS and other missions have tested solar sails in flight."
+      }
+    },
+    {
+      "id": "flow-mars",
+      "stops": [
+        "earth",
+        "mars"
+      ],
+      "cargoForward": "payload",
+      "cargoBack": "sample",
+      "speed": 100,
+      "pauseMs": 1300,
+      "workers": 1,
+      "startDelayMs": 1000,
+      "worker": "rocket",
+      "info": {
+        "title": "A Rocket to Mars",
+        "term": "Mars mission",
+        "story": "The rocket carries a rover to the red planet in its crate, and comes back with a jar of Martian rock. It sets off only when the route is open.",
+        "science": "A Mars mission delivers a payload (an orbiter, a lander or a rover) and may return samples for study. Because of the launch windows, the whole mission is planned years ahead. Samples collected by a rover can tell us whether Mars was ever habitable."
+      }
+    },
+    {
+      "id": "flow-jupiter",
+      "stops": [
+        "earth",
+        "jupiter"
+      ],
+      "cargoForward": "payload",
+      "cargoBack": "signal",
+      "speed": 90,
+      "pauseMs": 1500,
+      "workers": 1,
+      "startDelayMs": 2200,
+      "worker": "probe",
+      "info": {
+        "title": "A Probe to Jupiter",
+        "term": "Deep-space probe",
+        "story": "The probe goes out the long way, past Mars, and never lands. At Jupiter it stays and watches, then radio signals bring its pictures home. This takes much longer than the walk on the map suggests.",
+        "science": "A probe is a robotic spacecraft that explores instead of landing. At Jupiter's distance a radio signal needs about 35 to 50 minutes to reach Earth, so controllers can't steer the probe live: it must follow its own prepared commands."
+      }
+    },
+    {
+      "id": "flow-station",
+      "stops": [
+        "earth",
+        "station"
+      ],
+      "cargoForward": "payload",
+      "cargoBack": "sample",
+      "speed": 100,
+      "pauseMs": 1100,
+      "workers": 1,
+      "startDelayMs": 500,
+      "worker": "rocket",
+      "info": {
+        "title": "Supply Run",
+        "term": "Resupply mission",
+        "story": "Rockets climb the ladder with food, air and equipment for the crew, and come back with the results of their experiments.",
+        "science": "Cargo spacecraft bring supplies to the station every few months and some return experiment samples to Earth. Everything else the crew needs, like water and air, is recycled as much as possible, because every kilogram lifted to orbit is expensive."
+      }
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import { CARGO_LABEL } from '../world/cargo';
-import { LOOKS } from '../world/workers';
+import { workerName } from '../world/workers';
 import type { Branch, Bounds, RealmData } from '../types';
 import type { Icons } from './icons';
 
@@ -82,7 +82,7 @@ export class Inventory {
     if (url) {
       const img = document.createElement('img');
       img.src = url;
-      img.alt = LOOKS[b.worker!].name;
+      img.alt = workerName(b.worker!);
       pic.append(img);
     } else {
       pic.textContent = b.icon;
@@ -105,7 +105,7 @@ export class Inventory {
     if (b.worker) {
       const w = document.createElement('p');
       w.className = 'inv-worker';
-      w.textContent = `Worker: ${LOOKS[b.worker].name}`;
+      w.textContent = `Worker: ${workerName(b.worker)}`;
       text.append(w);
     }
     top.append(pic, text);

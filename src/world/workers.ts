@@ -1,5 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
-import type { WorkerKind } from '../registry';
+import { CRAFT_KINDS } from '../registry';
+import type { CraftKind, PersonKind, WorkerKind } from '../registry';
 import { mulberry32 } from '../util';
 
 // Every profession has its own look: clothes, hat and tool. People of the same profession
@@ -30,7 +31,7 @@ interface Look {
   top: number;
 }
 
-export const LOOKS: Record<WorkerKind, Look> = {
+export const LOOKS: Record<PersonKind, Look> = {
   citizen: { name: 'Villager', tunic: 0x3b6ea5, trousers: 0x4a3524, hat: 'brimmed', hatColor: 0x7a4a24, tool: 'none', beard: 0.2, top: -47 },
   mason: { name: 'Stonemason', tunic: 0x8c8f94, trousers: 0x5a5048, apron: 0xd8c8a0, hat: 'flatcap', hatColor: 0x6e6a66, tool: 'chisel', beard: 0.5, top: -46 },
   builder: { name: 'Builder', tunic: 0xd9822b, trousers: 0x3d4f6b, hat: 'hardhat', hatColor: 0xf2c230, tool: 'mallet', beard: 0.3, top: -46 },
@@ -193,10 +194,77 @@ export interface WorkerFigure {
   body: Graphics;
   /** Top of the figure (negative), for the tag above it. */
   top: number;
+  /** Where a carried item is shown (default: at the belt). */
+  cargoY?: number;
+  /** Spacecraft hover and flicker instead of walking. */
+  craft?: boolean;
 }
 
 /** A person of the given profession. `seed` picks skin, hair and beard, so neighbours differ. */
+export function workerName(kind: WorkerKind): string {
+  return isCraft(kind) ? CRAFT_NAMES[kind] : LOOKS[kind].name;
+}
+
+export function isCraft(kind: WorkerKind): kind is CraftKind {
+  return (CRAFT_KINDS as readonly string[]).includes(kind);
+}
+
+const CRAFT_NAMES: Record<CraftKind, string> = { rocket: 'Rocket', probe: 'Space probe', sail: 'Solar sail' };
+
+/**
+ * A spacecraft, drawn from the side, pointing right. `legL` is its engine flame (it flickers
+ * while the craft moves); `legR` is an empty spare so that people and craft share one interface.
+ */
+function createCraftFigure(kind: CraftKind, seed: number): WorkerFigure {
+  const rng = mulberry32(seed);
+  const stripe = [0xc0392b, 0x2f7fd0, 0x3f9f4a, 0xe08a2a][Math.floor(rng() * 4)];
+  const flame = new Graphics();
+  const spare = new Graphics();
+  const g = new Graphics();
+  const edge = { width: 1.6, color: 0x2a3240 };
+
+  if (kind === 'rocket') {
+    flame.poly([-15, -13, -26, -17, -22, -13, -26, -9]).fill(0xffb02e);
+    flame.poly([-15, -13, -21, -15, -19, -13, -21, -11]).fill(0xfff2a0);
+    g.poly([-12, -20, -20, -26, -20, -19]).fill(stripe).stroke(edge);
+    g.poly([-12, -6, -20, -1, -20, -8]).fill(stripe).stroke(edge);
+    g.roundRect(-15, -20, 28, 14, 6).fill(0xf2f4f7).stroke(edge);
+    g.poly([13, -20, 22, -13, 13, -6]).fill(stripe).stroke(edge);
+    g.circle(3, -13, 3.6).fill(0x7ec8f3).stroke({ width: 1.2, color: 0x2a3240 });
+    g.rect(-9, -20, 3, 14).fill(stripe);
+    flame.pivot.set(-15, 0);
+    flame.position.set(-15, 0);
+    return { legL: flame, legR: spare, body: g, top: -34, cargoY: -33, craft: true };
+  }
+  if (kind === 'probe') {
+    flame.poly([-10, -14, -17, -16, -15, -14, -17, -12]).fill(0x7ec8ff);
+    // Gold-foil body, two solar wings and a dish.
+    g.rect(-6, -34, 3, 12).fill(0x8a929c).stroke({ width: 1.2, color: 0x2a3240 });
+    g.rect(-12, -36, 15, 7).fill(0x3b6ea5).stroke({ width: 1.2, color: 0x1f3f65 });
+    g.rect(-12, -4, 15, 7).fill(0x3b6ea5).stroke({ width: 1.2, color: 0x1f3f65 }).rect(-6, -10, 3, 9).fill(0x8a929c);
+    g.roundRect(-10, -22, 18, 14, 3).fill(0xd9b24a).stroke(edge);
+    g.moveTo(-8, -19).lineTo(6, -11).moveTo(-8, -11).lineTo(6, -19).stroke({ width: 0.8, color: 0xa88428 });
+    g.moveTo(8, -15).lineTo(13, -15).stroke({ width: 1.6, color: 0x8a929c });
+    g.moveTo(13, -23).quadraticCurveTo(19, -15, 13, -7).fill({ color: 0xe9ecef }).stroke({ width: 1.6, color: 0x4a5058 });
+    flame.pivot.set(-10, 0);
+    flame.position.set(-10, 0);
+    return { legL: flame, legR: spare, body: g, top: -40, cargoY: -45, craft: true };
+  }
+  // sail: a small hull under a big bright sail that the sunlight pushes.
+  g.moveTo(0, -14).lineTo(0, -44).stroke({ width: 2, color: 0x6a5a46 });
+  g.poly([2, -44, 2, -17, 24, -17]).fill({ color: 0xdff0ff, alpha: 0.92 }).stroke({ width: 1.4, color: 0x5a7aa0 });
+  g.poly([-2, -40, -2, -17, -18, -17]).fill({ color: 0xbfe0ff, alpha: 0.92 }).stroke({ width: 1.4, color: 0x5a7aa0 });
+  g.moveTo(2, -38).lineTo(2, -20).stroke({ width: 0.8, color: 0xffffff });
+  g.poly([-12, -14, 14, -14, 9, -6, -8, -6]).fill(0x8a5a2a).stroke({ width: 1.6, color: 0x3a2a1a });
+  g.circle(0, -11, 2.2).fill(0xffe9a0);
+  flame.circle(-17, -10, 2.4).fill({ color: 0xffe9a0, alpha: 0.9 });
+  flame.pivot.set(-17, 0);
+  flame.position.set(-17, 0);
+  return { legL: flame, legR: spare, body: g, top: -50, cargoY: -54, craft: true };
+}
+
 export function createWorkerFigure(kind: WorkerKind, seed: number): WorkerFigure {
+  if (isCraft(kind)) return createCraftFigure(kind, seed);
   const look = LOOKS[kind];
   const rng = mulberry32(seed);
   const skin = SKIN[Math.floor(rng() * SKIN.length)];
