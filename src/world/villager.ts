@@ -1,5 +1,7 @@
-import { Container, Graphics, Rectangle, Text } from 'pixi.js';
+import { Container, Graphics, Rectangle } from 'pixi.js';
 import type { FederatedPointerEvent } from 'pixi.js';
+import { makeText } from './text';
+import { CARGO_KINDS } from '../registry';
 import type { Cargo, Flow } from '../types';
 import { CARGO_LABEL, drawCargo } from './cargo';
 
@@ -59,14 +61,15 @@ export function createVillager(
 
   const cargoSlot = new Container();
   cargoSlot.position.set(0, -18);
-  const cargoGfx: Record<Cargo, Graphics> = { request: drawCargo('request'), data: drawCargo('data') };
-  cargoSlot.addChild(cargoGfx.request, cargoGfx.data);
+  // One drawing per cargo kind; only the carried one is visible.
+  const cargoGfx = new Map<Cargo, Graphics>(CARGO_KINDS.map((k) => [k, drawCargo(k)]));
+  for (const g of cargoGfx.values()) cargoSlot.addChild(g);
 
   inner.addChild(legL, legR, torso, cargoSlot);
 
   // Small tag above the head: what is being carried.
   const tag = new Container();
-  const tagText = new Text({
+  const tagText = makeText({
     text: 'request',
     style: { fontFamily: 'Georgia, serif', fontSize: 11, fontWeight: 'bold', fill: 0x3b2a18 },
   });
@@ -82,8 +85,7 @@ export function createVillager(
   view.on('pointertap', onSelect);
 
   const setCargo = (c: Cargo): void => {
-    cargoGfx.request.visible = c === 'request';
-    cargoGfx.data.visible = c === 'data';
+    for (const [kind, g] of cargoGfx) g.visible = kind === c;
     tagText.text = CARGO_LABEL[c];
     const w = tagText.width + 14;
     tagBg.clear().roundRect(-w / 2, -9, w, 18, 9).fill({ color: 0xfff6dc, alpha: 0.95 }).stroke({ width: 1.5, color: 0x6b4a2b });

@@ -192,3 +192,59 @@ body {
   font: 14px/1.5 Consolas, 'Courier New', monospace;
   white-space: pre-wrap;
 }
+
+/* --- Map controls ---------------------------------------------------------- */
+body.dragging,
+body.dragging canvas {
+  cursor: grabbing !important;
+}
+
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  pointer-events: auto;
+}
+
+.topics button,
+.zoom-controls button {
+  font: bold 13px 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+  color: var(--ink);
+  background: #f3e2b8;
+  border: 2px solid var(--wood);
+  border-radius: 999px;
+  padding: 3px 12px;
+  cursor: pointer;
+}
+
+.topics button:hover,
+.zoom-controls button:hover {
+  background: #ffe9a8;
+}
+
+.topics button:focus-visible,
+.zoom-controls button:focus-visible {
+  outline: 3px solid #3b6ea5;
+  outline-offset: 1px;
+}
+
+.zoom-controls {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 5;
+}
+
+.zoom-controls button {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 12px;
+  font-size: 22px;
+  line-height: 1;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+}

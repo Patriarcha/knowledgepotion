@@ -1,5 +1,8 @@
-import { Container, Graphics, Rectangle, Text } from 'pixi.js';
+import { Container, Graphics, Rectangle } from 'pixi.js';
 import type { FederatedPointerEvent } from 'pixi.js';
+import { createLightFilter } from './light';
+import { roofTiles, speckle } from './paint';
+import { makeText } from './text';
 import type { BuildingDef, BuildingKind } from '../types';
 
 export interface BuildingHandle {
@@ -12,14 +15,26 @@ export interface BuildingHandle {
 
 const OUTLINE = 0x4a3220;
 
+/** What a drawing function returns for one building kind. */
+interface Drawn {
+  body: Container;
+  /** Clickable area, relative to the door. */
+  hit: Rectangle;
+  /** Width of the footprint (sizes the selection ring). */
+  width: number;
+  /** Optional per-frame animation (blinking lights, clock hands). */
+  animate?: (time: number) => void;
+}
+
 // All drawing happens around the origin = bottom centre of the building (the door).
 
-function drawBakery(): { body: Graphics; hit: Rectangle; width: number } {
+function drawBakery(): Drawn {
   const g = new Graphics();
   g.ellipse(14, -2, 108, 20).fill({ color: 0x000000, alpha: 0.24 });
 
   // Walls with timber frame.
-  g.rect(-85, -62, 170, 62).fill(0xf3e2b8).stroke({ width: 3, color: OUTLINE });
+  g.rect(-85, -62, 170, 62).fill(0xf3e2b8).stroke({ width: 2.2, color: OUTLINE });
+  speckle(g, -85, -62, 170, 62, 170, 1);
   for (const x of [-85, -28, 28, 85]) g.rect(x - 3, -62, 6, 62).fill(0x7a5230);
   g.rect(-85, -34, 170, 5).fill(0x7a5230);
 
@@ -38,8 +53,7 @@ function drawBakery(): { body: Graphics; hit: Rectangle; width: number } {
   // Roof: lighter front slope, darker back slope, ridge, tile lines.
   g.poly([-100, -54, 100, -54, 90, -102, -90, -102]).fill(0xc7432f).stroke({ width: 3, color: 0x5c1d12 });
   g.poly([-90, -102, 90, -102, 79, -134, -79, -134]).fill(0xa0301f).stroke({ width: 3, color: 0x5c1d12 });
-  for (const y of [-66, -78, -90]) g.moveTo(-96 + (y + 54) * -0.2, y).lineTo(96 - (y + 54) * -0.2, y);
-  g.stroke({ width: 1.5, color: 0x7d2417, alpha: 0.55 });
+  roofTiles(g, -54, -100, 100, -102, -90, 90, 8, 13, 0x7d2417, 0.5);
   g.moveTo(-90, -102).lineTo(90, -102).stroke({ width: 4, color: 0x7d2417 });
   // Eave shadow on the wall.
   g.rect(-92, -54, 184, 7).fill({ color: 0x000000, alpha: 0.2 });
@@ -57,20 +71,20 @@ function drawBakery(): { body: Graphics; hit: Rectangle; width: number } {
   return { body: g, hit: new Rectangle(-102, -136, 204, 140), width: 170 };
 }
 
-function drawGranary(): { body: Graphics; hit: Rectangle; width: number } {
+function drawGranary(): Drawn {
   const g = new Graphics();
   g.ellipse(14, -2, 116, 21).fill({ color: 0x000000, alpha: 0.24 });
 
   // Stone foundation + plank walls.
-  g.rect(-92, -14, 184, 14).fill(0x8f8f88).stroke({ width: 3, color: OUTLINE });
+  g.rect(-92, -14, 184, 14).fill(0x8f8f88).stroke({ width: 2.2, color: OUTLINE });
   for (let x = -76; x < 92; x += 30) g.moveTo(x, -14).lineTo(x, 0);
   g.stroke({ width: 1.5, color: 0x5d5d57 });
-  g.rect(-84, -62, 168, 48).fill(0xb98a56).stroke({ width: 3, color: OUTLINE });
+  g.rect(-84, -62, 168, 48).fill(0xb98a56).stroke({ width: 2.2, color: OUTLINE });
   for (let x = -70; x < 84; x += 14) g.moveTo(x, -62).lineTo(x, -14);
   g.stroke({ width: 1.5, color: 0x8f6538, alpha: 0.7 });
 
   // Big double door with cross braces.
-  g.rect(-32, -54, 64, 54).fill(0x7a4a24).stroke({ width: 3, color: OUTLINE });
+  g.rect(-32, -54, 64, 54).fill(0x7a4a24).stroke({ width: 2.2, color: OUTLINE });
   g.moveTo(0, -54).lineTo(0, 0);
   g.moveTo(-30, -52).lineTo(-2, -4).moveTo(-2, -52).lineTo(-30, -4);
   g.moveTo(2, -52).lineTo(30, -4).moveTo(30, -52).lineTo(2, -4);
@@ -103,12 +117,13 @@ function drawGranary(): { body: Graphics; hit: Rectangle; width: number } {
   return { body: g, hit: new Rectangle(-104, -146, 208, 150), width: 184 };
 }
 
-function drawCottage(): { body: Graphics; hit: Rectangle; width: number } {
+function drawCottage(): Drawn {
   const g = new Graphics();
   g.ellipse(12, -2, 92, 17).fill({ color: 0x000000, alpha: 0.24 });
 
   // Whitewashed walls on a stone base.
-  g.rect(-70, -50, 140, 50).fill(0xf1e9d6).stroke({ width: 3, color: OUTLINE });
+  g.rect(-70, -50, 140, 50).fill(0xf1e9d6).stroke({ width: 2.2, color: OUTLINE });
+  speckle(g, -70, -50, 140, 50, 130, 2);
   g.rect(-70, -9, 140, 9).fill(0xa59f94).stroke({ width: 2, color: OUTLINE });
 
   // Blue door.
@@ -127,8 +142,7 @@ function drawCottage(): { body: Graphics; hit: Rectangle; width: number } {
   // Slate-blue roof.
   g.poly([-82, -46, 82, -46, 74, -86, -74, -86]).fill(0x587aa3).stroke({ width: 3, color: 0x2b4560 });
   g.poly([-74, -86, 74, -86, 64, -112, -64, -112]).fill(0x3f5f85).stroke({ width: 3, color: 0x2b4560 });
-  for (const y of [-56, -66, -76]) g.moveTo(-78 + (y + 46) * -0.2, y).lineTo(78 - (y + 46) * -0.2, y);
-  g.stroke({ width: 1.4, color: 0x2b4560, alpha: 0.5 });
+  roofTiles(g, -46, -82, 82, -86, -74, 74, 8, 13, 0x2b4560, 0.5);
   g.moveTo(-74, -86).lineTo(74, -86).stroke({ width: 4, color: 0x2b4560 });
   g.rect(-76, -46, 152, 6).fill({ color: 0x000000, alpha: 0.2 });
 
@@ -144,7 +158,7 @@ function drawCottage(): { body: Graphics; hit: Rectangle; width: number } {
   return { body: g, hit: new Rectangle(-84, -136, 168, 140), width: 140 };
 }
 
-function drawGate(): { body: Graphics; hit: Rectangle; width: number } {
+function drawGate(): Drawn {
   const g = new Graphics();
   g.ellipse(14, -2, 120, 19).fill({ color: 0x000000, alpha: 0.24 });
 
@@ -158,7 +172,7 @@ function drawGate(): { body: Graphics; hit: Rectangle; width: number } {
 
   // Stone towers.
   for (const x of [-62, 22]) {
-    g.rect(x, -98, 40, 98).fill(0x9b988f).stroke({ width: 3, color: OUTLINE });
+    g.rect(x, -98, 40, 98).fill(0x9b988f).stroke({ width: 2.2, color: OUTLINE });
     for (let y = -84; y < 0; y += 16) g.moveTo(x, y).lineTo(x + 40, y);
     g.stroke({ width: 1.4, color: 0x6f6d66, alpha: 0.8 });
     g.rect(x + 6, -76, 8, 14).fill(0x2b1d12); // arrow slit
@@ -168,7 +182,7 @@ function drawGate(): { body: Graphics; hit: Rectangle; width: number } {
   }
 
   // Arch between the towers with a half-raised portcullis.
-  g.rect(-22, -74, 44, 74).fill(0x8d8a82).stroke({ width: 3, color: OUTLINE });
+  g.rect(-22, -74, 44, 74).fill(0x8d8a82).stroke({ width: 2.2, color: OUTLINE });
   g.moveTo(-18, 0).lineTo(-18, -50).arc(0, -50, 18, Math.PI, 0).lineTo(18, 0).closePath();
   g.fill(0x2b1d12);
   for (const x of [-12, -4, 4, 12]) g.moveTo(x, -62).lineTo(x, -30);
@@ -181,24 +195,196 @@ function drawGate(): { body: Graphics; hit: Rectangle; width: number } {
   return { body: g, hit: new Rectangle(-114, -172, 228, 176), width: 150 };
 }
 
+function drawManor(): Drawn {
+  const root = new Container();
+  const g = new Graphics();
+  g.ellipse(18, -2, 170, 24).fill({ color: 0x000000, alpha: 0.24 });
+
+  // Limestone walls with corner pilasters and a cornice.
+  g.rect(-130, -104, 260, 104).fill(0xd8cfb9).stroke({ width: 2.2, color: OUTLINE });
+  speckle(g, -130, -104, 260, 104, 330, 3);
+  for (const x of [-130, -62, 62, 130]) g.rect(x - 6, -104, 12, 104).fill(0xbfb59d).stroke({ width: 1.5, color: 0x7d745f });
+  g.rect(-136, -110, 272, 8).fill(0xbfb59d).stroke({ width: 2, color: OUTLINE });
+
+  // Windows: upper row and lower row.
+  const windowAt = (x: number, y: number): void => {
+    g.rect(x - 10, y, 20, 26).fill(0x9fd3e8).stroke({ width: 2.5, color: OUTLINE });
+    g.moveTo(x, y).lineTo(x, y + 26).moveTo(x - 10, y + 13).lineTo(x + 10, y + 13).stroke({ width: 1.3, color: OUTLINE });
+  };
+  for (const x of [-96, -42, 42, 96]) {
+    windowAt(x, -98);
+    windowAt(x, -58);
+  }
+
+  // Grand door with a stone surround and steps.
+  g.roundRect(-28, -72, 56, 72, 12).fill(0xbfb59d).stroke({ width: 2.5, color: OUTLINE });
+  g.roundRect(-22, -66, 44, 66, 9).fill(0x4a2e1a).stroke({ width: 2, color: OUTLINE });
+  g.moveTo(0, -64).lineTo(0, 0).stroke({ width: 1.5, color: 0x2a190d });
+  g.circle(-8, -30, 2.2).fill(0xe8c15a).circle(8, -30, 2.2).fill(0xe8c15a);
+  g.rect(-36, -6, 72, 6).fill(0xa9a08a).stroke({ width: 1.5, color: 0x7d745f });
+
+  // Verdigris roof with dormers.
+  g.poly([-146, -106, 146, -106, 122, -152, -122, -152]).fill(0x5f8f7a).stroke({ width: 3, color: 0x2d4a3e });
+  g.poly([-122, -152, 122, -152, 98, -184, -98, -184]).fill(0x477260).stroke({ width: 3, color: 0x2d4a3e });
+  roofTiles(g, -106, -146, 146, -152, -122, 122, 8, 13, 0x2d4a3e, 0.55);
+  g.moveTo(-122, -152).lineTo(122, -152).stroke({ width: 4, color: 0x2d4a3e });
+  for (const x of [-70, 70]) {
+    g.poly([x - 14, -122, x + 14, -122, x + 14, -136, x, -148, x - 14, -136]).fill(0xd8cfb9).stroke({ width: 2, color: OUTLINE });
+    g.rect(x - 6, -134, 12, 10).fill(0x9fd3e8).stroke({ width: 1.5, color: OUTLINE });
+  }
+
+  // Three chimneys.
+  for (const x of [-70, 0, 70]) {
+    g.rect(x - 8, -214, 16, 38).fill(0x9a8f86).stroke({ width: 2.5, color: OUTLINE });
+    g.rect(x - 11, -219, 22, 6).fill(0x6f665f).stroke({ width: 2, color: OUTLINE });
+  }
+
+  // A panel of status lights above the door: the server blinking away.
+  g.roundRect(-30, -100, 60, 18, 4).fill(0x1c1c1c).stroke({ width: 2, color: OUTLINE });
+  const leds: Graphics[] = [];
+  const ledLayer = new Container();
+  for (let i = 0; i < 5; i++) {
+    const led = new Graphics().circle(0, 0, 3).fill(0xffffff);
+    led.position.set(-20 + i * 10, -91);
+    leds.push(led);
+    ledLayer.addChild(led);
+  }
+
+  root.addChild(g, ledLayer);
+  return {
+    body: root,
+    hit: new Rectangle(-150, -222, 300, 226),
+    width: 280,
+    animate: (t) => {
+      leds.forEach((led, i) => {
+        const v = Math.sin(t * (2.6 + i * 0.7) + i * 1.9);
+        led.tint = v > 0.55 ? 0xffb02e : v > -0.2 ? 0x4dff6b : 0x2c3a2e;
+      });
+    },
+  };
+}
+
+function drawTower(): Drawn {
+  const root = new Container();
+  const g = new Graphics();
+  g.ellipse(14, -2, 72, 15).fill({ color: 0x000000, alpha: 0.24 });
+
+  // Tapered stone shaft.
+  g.poly([-46, 0, 46, 0, 40, -152, -40, -152]).fill(0xb4ad9c).stroke({ width: 2.2, color: OUTLINE });
+  speckle(g, -38, -150, 76, 150, 260, 5);
+  for (let y = -18; y > -150; y -= 18) {
+    const half = 46 - ((-y) / 152) * 6;
+    g.moveTo(-half, y).lineTo(half, y);
+  }
+  g.stroke({ width: 1.3, color: 0x7d745f, alpha: 0.8 });
+  for (const [x, y] of [[-30, -30], [10, -48], [-12, -66], [28, -84], [-24, -102], [14, -120], [-8, -138]]) {
+    g.moveTo(x, y).lineTo(x, y - 18);
+  }
+  g.stroke({ width: 1.3, color: 0x7d745f, alpha: 0.6 });
+
+  // Door and arrow slits.
+  g.roundRect(-13, -38, 26, 38, 8).fill(0x4a2e1a).stroke({ width: 2.5, color: OUTLINE });
+  for (const [x, y] of [[-24, -96], [16, -76], [-6, -120]]) g.rect(x, y, 8, 18).fill(0x2b1d12);
+
+  // Balcony ring and upper chamber.
+  g.rect(-54, -164, 108, 14).fill(0x9b988f).stroke({ width: 2.2, color: OUTLINE });
+  g.rect(-40, -214, 80, 52).fill(0xc2bba8).stroke({ width: 2.2, color: OUTLINE });
+
+  // Clock face.
+  g.circle(0, -188, 23).fill(0xfff6dc).stroke({ width: 3.5, color: OUTLINE });
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    g.moveTo(Math.sin(a) * 17, -188 - Math.cos(a) * 17).lineTo(Math.sin(a) * 21, -188 - Math.cos(a) * 21);
+  }
+  g.stroke({ width: 1.8, color: OUTLINE });
+
+  // Blue conical roof and weather vane.
+  g.poly([-52, -214, 52, -214, 0, -280]).fill(0x3f5f85).stroke({ width: 3, color: 0x1f3550 });
+  g.poly([0, -214, 52, -214, 0, -280]).fill({ color: 0x000000, alpha: 0.16 });
+  g.moveTo(0, -280).lineTo(0, -302).stroke({ width: 2.5, color: OUTLINE });
+  g.poly([0, -302, 16, -297, 0, -292]).fill(0xe8c15a).stroke({ width: 1.4, color: OUTLINE });
+
+  // Clock hands turn: the steward keeps time for everyone.
+  const hour = new Graphics().moveTo(0, 0).lineTo(0, -12).stroke({ width: 3.2, color: OUTLINE, cap: 'round' });
+  const minute = new Graphics().moveTo(0, 0).lineTo(0, -18).stroke({ width: 2.2, color: OUTLINE, cap: 'round' });
+  const hands = new Container();
+  hands.position.set(0, -188);
+  hands.addChild(hour, minute, new Graphics().circle(0, 0, 2.6).fill(OUTLINE));
+
+  root.addChild(g, hands);
+  return {
+    body: root,
+    hit: new Rectangle(-56, -304, 112, 308),
+    width: 100,
+    animate: (t) => {
+      minute.rotation = t * 0.9;
+      hour.rotation = t * 0.075;
+    },
+  };
+}
+
+function drawGuesthouse(): Drawn {
+  const g = new Graphics();
+  g.ellipse(10, -2, 74, 13).fill({ color: 0x000000, alpha: 0.24 });
+
+  // Walls.
+  g.rect(-52, -44, 104, 44).fill(0xeadcb9).stroke({ width: 2.2, color: OUTLINE });
+  speckle(g, -52, -44, 104, 44, 100, 4);
+  g.rect(-52, -8, 104, 8).fill(0xa59f94).stroke({ width: 1.5, color: OUTLINE });
+
+  // Windows with green shutters.
+  for (const x of [-42, 24]) {
+    g.rect(x, -36, 18, 18).fill(0xf6e7a1).stroke({ width: 2.2, color: OUTLINE });
+    g.moveTo(x + 9, -36).lineTo(x + 9, -18).stroke({ width: 1.2, color: OUTLINE });
+    g.rect(x - 5, -36, 5, 18).fill(0x4f8f4a).stroke({ width: 1.4, color: 0x2a4f27 });
+    g.rect(x + 18, -36, 5, 18).fill(0x4f8f4a).stroke({ width: 1.4, color: 0x2a4f27 });
+  }
+
+  // Green door with a house lantern.
+  g.roundRect(-11, -36, 22, 36, 5).fill(0x3f7a3a).stroke({ width: 2.5, color: 0x1f3d1c });
+  g.circle(6, -16, 1.8).fill(0xe8c15a);
+  g.moveTo(32, -42).lineTo(32, -36).stroke({ width: 1.5, color: OUTLINE });
+  g.circle(32, -32, 3.5).fill(0xffe27a).stroke({ width: 1.2, color: OUTLINE });
+
+  // Terracotta roof.
+  g.poly([-62, -40, 62, -40, 54, -74, -54, -74]).fill(0xd9822b).stroke({ width: 3, color: 0x7a3d10 });
+  g.poly([-54, -74, 54, -74, 46, -94, -46, -94]).fill(0xb8651d).stroke({ width: 3, color: 0x7a3d10 });
+  roofTiles(g, -40, -62, 62, -74, -54, 54, 8, 12, 0x7a3d10, 0.5);
+  g.moveTo(-54, -74).lineTo(54, -74).stroke({ width: 3.5, color: 0x7a3d10 });
+  g.rect(-56, -40, 112, 5).fill({ color: 0x000000, alpha: 0.2 });
+
+  // Chimney.
+  g.rect(22, -110, 12, 26).fill(0x9a8f86).stroke({ width: 2.2, color: OUTLINE });
+  g.rect(19, -114, 18, 5).fill(0x6f665f).stroke({ width: 1.8, color: OUTLINE });
+
+  return { body: g, hit: new Rectangle(-64, -116, 128, 120), width: 110 };
+}
+
 /** One drawing function per building kind (see registry.ts). */
-const DRAW: Record<BuildingKind, () => { body: Graphics; hit: Rectangle; width: number }> = {
+const DRAW: Record<BuildingKind, () => Drawn> = {
   bakery: drawBakery,
   granary: drawGranary,
   cottage: drawCottage,
   gate: drawGate,
+  manor: drawManor,
+  tower: drawTower,
+  guesthouse: drawGuesthouse,
 };
+
+// One light for all buildings.
+const lightFilter = createLightFilter();
 
 export function createBuilding(def: BuildingDef, onSelect: (e: FederatedPointerEvent) => void): BuildingHandle {
   const view = new Container();
-  const { body, hit, width } = DRAW[def.kind]();
+  const { body, hit, width, animate } = DRAW[def.kind]();
+  body.filters = [lightFilter];
 
   // Selection ring on the ground, behind the building.
   const ring = new Graphics();
   ring.ellipse(0, -2, width * 0.66, 26).stroke({ width: 5, color: 0xffe27a });
   ring.visible = false;
 
-  const label = new Text({
+  const label = makeText({
     text: def.label,
     style: {
       fontFamily: 'Georgia, serif',
@@ -252,6 +438,7 @@ export function createBuilding(def: BuildingDef, onSelect: (e: FederatedPointerE
       scale += ((hovered ? 1.035 : 1) - scale) * Math.min(1, dt * 14);
       view.scale.set(scale);
       if (selected) ring.alpha = 0.65 + 0.35 * Math.sin(time * 5);
+      animate?.(time);
 
       puffs.forEach((p, i) => {
         const life = (time * 0.32 + i / puffs.length) % 1;

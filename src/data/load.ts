@@ -2,7 +2,7 @@
 // turns them into one Village the engine can draw: roads and walking paths are
 // resolved to coordinates here.
 
-import type { BuildingDef, Flow, Point, Road, TopicDef, Village } from '../types';
+import type { Bounds, BuildingDef, Flow, Point, Road, TopicDef, Village } from '../types';
 import { parseTopic, parseWorld } from './validate';
 import worldRaw from './world.json';
 
@@ -67,7 +67,8 @@ export function loadVillage(): Village {
 
   const topics: TopicDef[] = Object.keys(topicFiles)
     .sort()
-    .map((path) => parseTopic(topicFiles[path], path.replace('./', '')));
+    .map((path) => parseTopic(topicFiles[path], path.replace('./', '')))
+    .sort((a, b) => a.order - b.order); // stable: equal orders keep their file-name order
 
   // Merge all topics. Ids are shared by buildings, roads and flows (the click
   // selection uses them), so they must be unique across everything.
@@ -140,6 +141,26 @@ export function loadVillage(): Village {
     return { ...f, path, stopAt };
   });
 
-  return { world, topics: topics.map((t) => ({ id: t.id, title: t.title })), buildings, roads, flows };
+  // Frame of each topic: its buildings plus room for the sprites, which rise
+  // well above their doors, and for the name labels below them.
+  const frame = (t: TopicDef): Bounds => {
+    const xs = t.buildings.map((b) => b.at.x);
+    const ys = t.buildings.map((b) => b.at.y);
+    if (xs.length === 0) return { left: 0, top: 0, right: world.width, bottom: world.height };
+    return {
+      left: Math.max(0, Math.min(...xs) - 150),
+      right: Math.min(world.width, Math.max(...xs) + 150),
+      top: Math.max(0, Math.min(...ys) - 230),
+      bottom: Math.min(world.height, Math.max(...ys) + 110),
+    };
+  };
+
+  return {
+    world,
+    topics: topics.map((t) => ({ id: t.id, title: t.title, bounds: frame(t) })),
+    buildings,
+    roads,
+    flows,
+  };
 }
 

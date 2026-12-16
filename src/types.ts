@@ -22,9 +22,25 @@ export interface Info {
 // Shapes of the JSON files (src/data/world.json and src/data/topics/*.json)
 // ---------------------------------------------------------------------------
 
+export interface Pond {
+  x: number;
+  y: number;
+  rx: number;
+  ry: number;
+}
+
 export interface WorldDef {
   width: number;
   height: number;
+  ponds: Pond[];
+}
+
+/** A rectangle in world coordinates. */
+export interface Bounds {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
 }
 
 export interface BuildingDef {
@@ -68,6 +84,8 @@ export interface FlowDef {
 export interface TopicDef {
   id: string;
   title: string;
+  /** Position in the district list (lowest first). The first one is where the map opens. */
+  order: number;
   buildings: BuildingDef[];
   roads: RoadDef[];
   flows: FlowDef[];
@@ -91,7 +109,8 @@ export interface Flow extends FlowDef {
 
 export interface Village {
   world: WorldDef;
-  topics: { id: string; title: string }[];
+  /** `bounds` frames a topic's buildings; used by the camera to fly to it. */
+  topics: { id: string; title: string; bounds: Bounds }[];
   buildings: BuildingDef[];
   roads: Road[];
   flows: Flow[];

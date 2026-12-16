@@ -2,7 +2,7 @@
 
 A living top-down village that explains IT. Click a building, the road or the villager to read what it stands for.
 
-**Slice 2** (this version): the "web request" story with a client, load balancer, two application servers and a database.
+**Slice 3** (this version): a map you can move and zoom, with two districts: the "web request" story and virtualisation.
 
 | Village | IT |
 |---|---|
@@ -10,8 +10,19 @@ A living top-down village that explains IT. Click a building, the road or the vi
 | Town Gate | Load balancer |
 | Bakery 1 and 2 | Application servers |
 | Granary | Database |
-| Roads | Internet, internal network, database network |
+| Roads | Internet, internal network, database network, virtual network |
+| Manor / Steward's Tower / Guest Houses | Physical server / hypervisor / virtual machines |
 | Villager with a scroll / a sack | Request / response |
+
+## Controls
+
+| Action | Mouse | Touch | Keyboard |
+|---|---|---|---|
+| Move the map | drag | drag | arrow keys |
+| Zoom | scroll wheel | pinch | `+` and `-` |
+| Whole map | button | button | `0` |
+| Jump to a district | district buttons at the top | district buttons | |
+| Close a bubble | click the map or the x | tap the map | `Esc` |
 
 ## Run it
 
@@ -38,12 +49,16 @@ The build uses relative asset paths (`base: './'`), so it works under any reposi
 ## Where things are
 
 ```
-src/data/world.json          size of the world
+src/camera.ts                the map camera: pan, zoom, inertia, fly-to
+src/data/world.json          size of the world and its ponds
 src/data/topics/*.json       the village content: one file per topic
 src/data/load.ts             loads, checks and merges the topic files, finds the walking routes
 src/data/validate.ts         the checks (and the error messages)
 src/registry.ts              the building kinds and cargo kinds the engine can draw
 src/world/                   drawing and animation (terrain, buildings, road, villager, cargo)
+src/world/ground.ts          the painted grass (made on a canvas at start-up, no image files)
+src/world/light.ts           the sunlight filter that shades the buildings (warm upper left, cool lower right)
+src/world/paint.ts           small painting helpers (roof tiles, wall speckle)
 src/ui/bubble.ts             the speech bubble (plain HTML)
 src/main.ts                  wires everything together
 ```
@@ -55,7 +70,8 @@ Drop a new file into `src/data/topics/`. It is picked up automatically, and the 
 ```json
 {
   "id": "my-topic",
-  "title": "Shown nowhere yet, but required",
+  "order": 3,
+  "title": "Shown on the district button",
 
   "buildings": [
     { "id": "well", "kind": "granary", "label": "Well",
@@ -78,6 +94,7 @@ Drop a new file into `src/data/topics/`. It is picked up automatically, and the 
 }
 ```
 
+- `order` sets the position in the district list; the map opens on the first one.
 - `at` is a building's door. Roads start and end at doors; `via` lists the bends.
 - `startDelayMs` makes a flow's first villager wait before setting off, so two flows don't walk in lockstep.
 - A flow only lists its `stops` (building ids). The villager finds the roads between them, goes to the last stop and back, and rests at every stop.

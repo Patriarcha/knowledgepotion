@@ -8,8 +8,14 @@
   <body>
     <header class="hud">
       <h1>Knowledge Potion Village</h1>
-      <p>Click a building, the road or the villager.</p>
+      <p>Drag to move, scroll to zoom. Click a building, a road or a villager.</p>
+      <nav id="topics" class="topics" aria-label="Districts"></nav>
     </header>
+    <div class="zoom-controls">
+      <button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in">+</button>
+      <button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out">&minus;</button>
+      <button id="zoom-fit" type="button" aria-label="Show the whole map" title="Whole map">&#x2922;</button>
+    </div>
     <div id="app"></div>
     <aside id="bubble" class="bubble" hidden></aside>
     <script type="module" src="/src/main.ts"></script>

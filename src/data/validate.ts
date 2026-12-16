@@ -2,7 +2,7 @@
 // and which field is wrong, so a typo in a topic is easy to find.
 
 import { BUILDING_KINDS, CARGO_KINDS } from '../registry';
-import type { BuildingDef, FlowDef, Info, Point, RoadDef, TopicDef, WorldDef } from '../types';
+import type { BuildingDef, FlowDef, Info, Point, Pond, RoadDef, TopicDef, WorldDef } from '../types';
 
 type Obj = Record<string, unknown>;
 
@@ -58,7 +58,17 @@ function info(v: unknown, where: string): Info {
 
 export function parseWorld(raw: unknown, file: string): WorldDef {
   const o = obj(raw, file);
-  return { width: num(o, 'width', file, 400, 4000), height: num(o, 'height', file, 300, 4000) };
+  const ponds = list(o.ponds ?? [], `${file}.ponds`).map((p, i): Pond => {
+    const where = `${file}.ponds[${i}]`;
+    const q = obj(p, where);
+    return {
+      x: num(q, 'x', where, 0, 10000),
+      y: num(q, 'y', where, 0, 10000),
+      rx: num(q, 'rx', where, 10, 1000),
+      ry: num(q, 'ry', where, 10, 1000),
+    };
+  });
+  return { width: num(o, 'width', file, 400, 8000), height: num(o, 'height', file, 300, 8000), ponds };
 }
 
 export function parseTopic(raw: unknown, file: string): TopicDef {
@@ -109,5 +119,12 @@ export function parseTopic(raw: unknown, file: string): TopicDef {
     };
   });
 
-  return { id: str(root, 'id', file), title: str(root, 'title', file), buildings, roads, flows };
+  return {
+    id: str(root, 'id', file),
+    title: str(root, 'title', file),
+    order: num(root, 'order', file, 0, 1000, 100),
+    buildings,
+    roads,
+    flows,
+  };
 }

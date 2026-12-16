@@ -1,5 +1,6 @@
-import { Container, Graphics } from 'pixi.js';
-import type { Point } from '../types';
+import { Container, Graphics, Rectangle } from 'pixi.js';
+import { createGroundLayers } from './ground';
+import type { Point, Pond } from '../types';
 import { distToPolyline, mulberry32 } from '../util';
 
 export interface Ellipse {
@@ -12,13 +13,11 @@ export interface Ellipse {
 export interface TerrainOptions {
   width: number;
   height: number;
+  ponds: Pond[];
   roads: Point[][];
   /** Areas where no trees may grow (buildings, pond). */
   keepClear: Ellipse[];
 }
-
-const GRASS = [0x5ea03a, 0x67aa40, 0x589837, 0x70b446, 0x62a53c];
-const TILE = 32;
 
 function inEllipse(p: Point, e: Ellipse): boolean {
   const dx = (p.x - e.x) / e.rx;
@@ -26,91 +25,164 @@ function inEllipse(p: Point, e: Ellipse): boolean {
   return dx * dx + dy * dy < 1;
 }
 
-export const POND: Ellipse = { x: 1010, y: 175, rx: 120, ry: 62 };
-
-function drawGround(width: number, height: number, rng: () => number): Graphics {
+/** Small details on top of the painted ground: grass clumps, flowers and ponds. */
+function drawDetails(width: number, height: number, ponds: Pond[], rng: () => number): Graphics {
+  const area = width * height;
   const g = new Graphics();
 
-  // Grass tiles with soft large-scale variation plus per-tile noise.
-  for (let ty = 0; ty < Math.ceil(height / TILE); ty++) {
-    for (let tx = 0; tx < Math.ceil(width / TILE); tx++) {
-      const wave = Math.sin(tx * 0.35) + Math.cos(ty * 0.45) + Math.sin((tx + ty) * 0.2);
-      const idx = Math.floor((((wave + 3) / 6) * 0.6 + rng() * 0.4) * GRASS.length);
-      g.rect(tx * TILE, ty * TILE, TILE + 1, TILE + 1).fill(GRASS[Math.min(idx, GRASS.length - 1)]);
+  // Grass clumps: a small fan of blades, dark then light.
+  for (let i = 0; i < Math.round(area / 5200); i++) {
+    const x = rng() * width;
+    const y = rng() * height;
+    const blades = 3 + Math.floor(rng() * 3);
+    for (const [color, shift] of [[0x2f6e27, 1], [0x6dbb3f, 0]] as const) {
+      for (let k = 0; k < blades; k++) {
+        const a = (k - (blades - 1) / 2) * 0.35 + (rng() - 0.5) * 0.15;
+        const len = 7 + rng() * 6;
+        g.moveTo(x + k * 2 + shift, y + shift)
+          .quadraticCurveTo(x + k * 2 + a * len * 0.5, y - len * 0.6, x + k * 2 + a * len, y - len)
+          .stroke({ width: 1.5, color, alpha: 0.85, cap: 'round' });
+      }
     }
   }
 
-  // Grass tufts.
-  for (let i = 0; i < 260; i++) {
-    const x = rng() * width;
-    const y = rng() * height;
-    g.moveTo(x - 3, y)
-      .lineTo(x, y - 6)
-      .lineTo(x + 3, y)
-      .stroke({ width: 1.5, color: 0x3f7f2c, alpha: 0.7, join: 'round', cap: 'round' });
-  }
-
-  // Flowers.
+  // Flowers with a little leaf.
   const flowerColors = [0xffffff, 0xffe14d, 0xff8fb1, 0xb69bff];
-  for (let i = 0; i < 70; i++) {
+  for (let i = 0; i < Math.round(area / 9000); i++) {
     const x = rng() * width;
     const y = rng() * height;
-    g.circle(x, y, 2.4).fill(flowerColors[Math.floor(rng() * flowerColors.length)]);
-    g.circle(x, y, 0.9).fill(0xf0a020);
+    g.moveTo(x, y).lineTo(x, y + 4).stroke({ width: 1.2, color: 0x2f6e27 });
+    g.ellipse(x + 2.5, y + 3, 2.5, 1.2).fill(0x3f8a30);
+    const c = flowerColors[Math.floor(rng() * flowerColors.length)];
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * Math.PI * 2;
+      g.circle(x + Math.cos(a) * 2, y + Math.sin(a) * 2, 1.5).fill(c);
+    }
+    g.circle(x, y, 1.1).fill(0xf0a020);
   }
 
-  // Pond: sand rim, water, highlight, ripples.
-  g.ellipse(POND.x, POND.y + 4, POND.rx + 12, POND.ry + 10).fill(0xd9c48b);
-  g.ellipse(POND.x, POND.y, POND.rx, POND.ry).fill(0x3a86c8).stroke({ width: 3, color: 0x2a679e });
-  g.ellipse(POND.x - 16, POND.y - 12, POND.rx * 0.62, POND.ry * 0.5).fill({ color: 0x74b8ea, alpha: 0.55 });
-  for (let i = 0; i < 4; i++) {
-    const rx = POND.x - 60 + i * 38;
-    const ry = POND.y + 8 + (i % 2) * 16;
-    g.ellipse(rx, ry, 14, 4).stroke({ width: 1.5, color: 0xbfe3fa, alpha: 0.8 });
+  // Ponds: sandy bank, shallow water, deeper centre, light and ripples.
+  for (const pond of ponds) {
+    const { x, y, rx, ry } = pond;
+    g.ellipse(x + 4, y + 8, rx + 16, ry + 14).fill({ color: 0x000000, alpha: 0.18 });
+    g.ellipse(x, y + 4, rx + 14, ry + 11).fill(0xcbb77f);
+    g.ellipse(x, y + 3, rx + 9, ry + 7).fill(0xe3d19a);
+    g.ellipse(x, y, rx + 2, ry + 1).fill(0x6fc3e6).stroke({ width: 2, color: 0x3f8fc0 });
+    g.ellipse(x + 3, y + 2, rx * 0.84, ry * 0.8).fill(0x4aa3d8);
+    g.ellipse(x + 6, y + 4, rx * 0.6, ry * 0.58).fill(0x3a87c4);
+    g.ellipse(x + 8, y + 5, rx * 0.34, ry * 0.32).fill(0x2f72ac);
+    g.ellipse(x - rx * 0.3, y - ry * 0.32, rx * 0.42, ry * 0.2).fill({ color: 0xffffff, alpha: 0.28 });
+    for (let i = 0; i < 5; i++) {
+      const rxp = x - rx * 0.55 + i * rx * 0.28;
+      const ryp = y + ry * 0.05 + (i % 2) * ry * 0.3;
+      g.ellipse(rxp, ryp, 13, 3.6).stroke({ width: 1.4, color: 0xd5eefb, alpha: 0.75 });
+    }
+    // Reeds at the bank.
+    for (let i = 0; i < 7; i++) {
+      const a = Math.PI * (0.05 + i * 0.13);
+      const bx = x + Math.cos(a) * (rx + 6);
+      const by = y + Math.sin(a) * (ry + 5);
+      g.moveTo(bx, by).lineTo(bx - 1, by - 14).stroke({ width: 1.6, color: 0x4f8a2e });
+      g.ellipse(bx - 1, by - 16, 1.8, 4).fill(0x7a5230);
+    }
   }
 
   return g;
 }
 
+/** A tree seen from above-front, lit from the upper left. `kind` picks oak or pine. */
 function drawTree(scale: number, variant: number): Container {
   const c = new Container();
   const g = new Graphics();
-  const dark = 0x1f5a22;
-  const greens = variant % 2 === 0 ? [0x2f7a2f, 0x37862f, 0x4aa13a] : [0x2b7430, 0x33812f, 0x45993a];
+  const pine = variant % 4 === 3;
 
-  g.ellipse(7, 2, 24, 8).fill({ color: 0x000000, alpha: 0.22 });
-  g.rect(-4, -24, 8, 24).fill(0x6b4a2b).stroke({ width: 1.5, color: 0x3d2914 });
+  g.ellipse(9, 3, pine ? 22 : 28, 9).fill({ color: 0x08240e, alpha: 0.3 });
+  g.poly([-5, 0, 5, 0, 4, -26, -4, -26]).fill(0x6b4a2b).stroke({ width: 1.5, color: 0x3d2914 });
+  g.poly([1, 0, 5, 0, 4, -26, 1, -26]).fill({ color: 0x000000, alpha: 0.25 });
 
-  const blobs: [number, number, number, number][] = [
-    [-15, -36, 19, 0],
-    [15, -36, 19, 0],
-    [0, -48, 25, 1],
-    [-6, -56, 13, 2],
-  ];
-  for (const [x, y, r] of blobs) g.circle(x, y, r + 2.5).fill(dark);
-  for (const [x, y, r, shade] of blobs) g.circle(x, y, r).fill(greens[shade]);
+  if (pine) {
+    // Three stacked tiers, each lit on the left and shaded on the right.
+    const tiers: [number, number, number][] = [[-14, 30, 34], [-34, 25, 32], [-54, 19, 30]];
+    for (const [y, half, h] of tiers) {
+      g.poly([-half - 2.5, y + 2, half + 2.5, y + 2, 0, y - h - 2.5]).fill(0x14461f);
+      g.poly([-half, y, half, y, 0, y - h]).fill(0x25692c);
+      g.poly([0, y - h, half, y, 2, y]).fill({ color: 0x0b2d12, alpha: 0.35 });
+      g.poly([-half, y, -half * 0.35, y, 0, y - h]).fill({ color: 0x59b44a, alpha: 0.55 });
+    }
+  } else {
+    const greens = variant % 2 === 0 ? [0x2c7a2e, 0x3f9a3a, 0x66bd4c] : [0x2a7433, 0x3a9338, 0x5fb44a];
+    const blobs: [number, number, number][] = [[-15, -36, 19], [15, -36, 19], [0, -49, 25], [-6, -57, 13]];
+    for (const [x, y, r] of blobs) {
+      g.circle(x, y, r + 2.5).fill(0x1c5220); // dark rim
+      g.circle(x, y, r).fill(greens[0]); // body
+      g.circle(x + r * 0.28, y + r * 0.32, r * 0.7).fill({ color: 0x0f3d17, alpha: 0.28 }); // shade, lower right
+      g.circle(x - r * 0.14, y - r * 0.18, r * 0.8).fill(greens[1]); // lit
+      g.circle(x - r * 0.36, y - r * 0.42, r * 0.42).fill({ color: greens[2], alpha: 0.85 }); // highlight
+    }
+    // A few leaf dabs catching the light.
+    for (let i = 0; i < 9; i++) {
+      const a = (i * 2.399 + variant) % (Math.PI * 2);
+      const d = 8 + ((i * 7 + variant * 3) % 16);
+      g.circle(-8 + Math.cos(a) * d * 0.9, -52 + Math.sin(a) * d * 0.7, 2.2).fill({ color: 0x9bdc6a, alpha: 0.7 });
+    }
+  }
 
   c.addChild(g);
   c.scale.set(scale);
   return c;
 }
 
+function drawBush(variant: number): Container {
+  const c = new Container();
+  const g = new Graphics();
+  g.ellipse(6, 2, 18, 6).fill({ color: 0x08240e, alpha: 0.28 });
+  const blobs: [number, number, number][] = [[-9, -7, 9], [8, -8, 10], [0, -13, 9]];
+  for (const [x, y, r] of blobs) {
+    g.circle(x, y, r + 1.8).fill(0x1c5220);
+    g.circle(x, y, r).fill(0x2f7f31);
+    g.circle(x - r * 0.15, y - r * 0.2, r * 0.78).fill(0x48a43f);
+    g.circle(x - r * 0.35, y - r * 0.4, r * 0.38).fill({ color: 0x8ad25e, alpha: 0.8 });
+  }
+  if (variant % 2 === 0) {
+    for (const [x, y] of [[-8, -10], [4, -6], [9, -13], [-1, -16]]) g.circle(x, y, 1.9).fill(0xd8403a).circle(x - 0.5, y - 0.5, 0.6).fill(0xffd0c8);
+  }
+  c.addChild(g);
+  return c;
+}
+
+function drawRock(variant: number): Container {
+  const c = new Container();
+  const g = new Graphics();
+  const s = 0.8 + (variant % 3) * 0.25;
+  g.ellipse(8 * s, 2, 22 * s, 6).fill({ color: 0x08240e, alpha: 0.3 });
+  g.poly([-16 * s, 0, -12 * s, -12 * s, -2 * s, -18 * s, 10 * s, -14 * s, 17 * s, -4 * s, 14 * s, 0]).fill(0x908f88).stroke({ width: 1.5, color: 0x4a4944 });
+  g.poly([-12 * s, -12 * s, -2 * s, -18 * s, 3 * s, -9 * s, -8 * s, -4 * s]).fill(0xb9b8ae);
+  g.poly([3 * s, -9 * s, 10 * s, -14 * s, 17 * s, -4 * s, 14 * s, 0, 4 * s, 0]).fill({ color: 0x2c2b28, alpha: 0.3 });
+  g.moveTo(-6 * s, -4 * s).lineTo(-3 * s, -9 * s).stroke({ width: 1, color: 0x5d5c56, alpha: 0.7 });
+  c.addChild(g);
+  return c;
+}
+
 export function createTerrain(opts: TerrainOptions): { ground: Container; props: Container[] } {
   const rng = mulberry32(7);
   const ground = new Container();
-  ground.addChild(drawGround(opts.width, opts.height, rng));
+  ground.addChild(...createGroundLayers(opts.width, opts.height));
+  ground.addChild(drawDetails(opts.width, opts.height, opts.ponds, rng));
+  ground.hitArea = new Rectangle(0, 0, opts.width, opts.height);
 
-  const clear = [...opts.keepClear, { ...POND, rx: POND.rx + 40, ry: POND.ry + 45 }];
+  const clear = [...opts.keepClear, ...opts.ponds.map((p) => ({ ...p, rx: p.rx + 40, ry: p.ry + 45 }))];
   const props: Container[] = [];
-  const placed: Point[] = [];
+  const trees: Point[] = [];
+
+  const free = (p: Point, roadGap: number): boolean =>
+    !opts.roads.some((r) => distToPolyline(p, r) < roadGap) && !clear.some((e) => inEllipse(p, e));
 
   const tryPlace = (x: number, y: number, minDist = 52): void => {
     const p = { x, y };
-    if (opts.roads.some((r) => distToPolyline(p, r) < 80)) return;
-    if (clear.some((e) => inEllipse(p, e))) return;
-    if (placed.some((q) => Math.hypot(q.x - x, q.y - y) < minDist)) return;
-    placed.push(p);
-    const t = drawTree(0.8 + rng() * 0.45, placed.length);
+    if (!free(p, 80)) return;
+    if (trees.some((q) => Math.hypot(q.x - x, q.y - y) < minDist)) return;
+    trees.push(p);
+    const t = drawTree(0.8 + rng() * 0.45, trees.length);
     t.position.set(x, y);
     t.zIndex = y;
     props.push(t);
@@ -126,9 +198,28 @@ export function createTerrain(opts: TerrainOptions): { ground: Container; props:
     tryPlace(opts.width - 14 - rng() * 26, y + rng() * 20);
   }
   // A few loose trees inside the clearing.
-  for (let i = 0; i < 60; i++) {
+  const attempts = Math.round((opts.width * opts.height) / 14000);
+  for (let i = 0; i < attempts; i++) {
     tryPlace(110 + rng() * (opts.width - 220), 120 + rng() * (opts.height - 240), 110);
   }
+
+  // Bushes and rocks: smaller, so they may sit closer to roads and trees.
+  const smalls: Point[] = [];
+  const scatter = (count: number, make: (n: number) => Container): void => {
+    for (let i = 0; i < count; i++) {
+      const p = { x: 40 + rng() * (opts.width - 80), y: 60 + rng() * (opts.height - 100) };
+      if (!free(p, 46)) continue;
+      if (trees.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 34)) continue;
+      if (smalls.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 40)) continue;
+      smalls.push(p);
+      const o = make(smalls.length);
+      o.position.set(p.x, p.y);
+      o.zIndex = p.y;
+      props.push(o);
+    }
+  };
+  scatter(Math.round((opts.width * opts.height) / 15000), (n) => drawBush(n));
+  scatter(Math.round((opts.width * opts.height) / 26000), (n) => drawRock(n));
 
   return { ground, props };
 }

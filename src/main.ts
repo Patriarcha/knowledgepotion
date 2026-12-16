@@ -1,12 +1,14 @@
 import { Application, Container } from 'pixi.js';
 import type { FederatedPointerEvent } from 'pixi.js';
 import './style.css';
+import { Camera } from './camera';
 import { loadVillage } from './data/load';
 import type { Info } from './types';
 import { Bubble } from './ui/bubble';
 import { createBuilding } from './world/buildings';
-import { createRoad } from './world/road';
+import { createRoad, createVerge } from './world/road';
 import { createTerrain } from './world/terrain';
+import { setTextResolution, textResolutionFor } from './world/text';
 import { createVillager } from './world/villager';
 
 interface Selectable {
@@ -29,15 +31,13 @@ async function start(): Promise<void> {
   });
   document.getElementById('app')!.appendChild(app.canvas);
 
-  // The whole village lives in `world`, which is scaled to fit the window.
+  // The whole village lives in `world`; the camera moves and scales it.
   const world = new Container();
   app.stage.addChild(world);
 
-  const layout = (): void => {
-    const s = Math.min(app.screen.width / W, app.screen.height / H);
-    world.scale.set(s);
-    world.position.set((app.screen.width - W * s) / 2, (app.screen.height - H * s) / 2);
-  };
+  const camera = new Camera(app.canvas, world, { width: W, height: H }, () => app.screen);
+  const pixelRatio = window.devicePixelRatio || 1;
+  let textRes = textResolutionFor(1, pixelRatio);
 
   // --- Selection + bubble --------------------------------------------------
   const selectables = new Map<string, Selectable>();
@@ -64,6 +64,7 @@ async function start(): Promise<void> {
 
   // `box` is what the bubble should avoid covering; defaults to the click point.
   const select = (id: string, info: Info, e: FederatedPointerEvent, box?: Box): void => {
+    if (camera.dragged) return; // the pointer was dragging the map, not tapping
     if (selectedId) selectables.get(selectedId)?.setSelected(false);
     selectedId = id;
     selectables.get(id)?.setSelected(true);
@@ -76,11 +77,14 @@ async function start(): Promise<void> {
   const { ground, props } = createTerrain({
     width: W,
     height: H,
+    ponds: village.world.ponds,
     roads: village.roads.map((r) => r.points),
     keepClear: village.buildings.map((b) => ({ x: b.at.x, y: b.at.y - 40, rx: 170, ry: 130 })),
   });
   ground.eventMode = 'static';
-  ground.on('pointertap', deselect);
+  ground.on('pointertap', () => {
+    if (!camera.dragged) deselect();
+  });
   world.addChild(ground);
 
   // --- Roads (under everything that stands or walks) -----------------------
@@ -91,6 +95,7 @@ async function start(): Promise<void> {
     roadsLayer.addChild(road.view);
   }
   world.addChild(roadsLayer);
+  world.addChild(createVerge(village.roads));
 
   // --- Things that stand or walk, depth-sorted by their y position ---------
   const entities = new Container();
@@ -118,23 +123,65 @@ async function start(): Promise<void> {
     }
   }
 
-  // --- Loop, resize, keyboard ----------------------------------------------
+  // --- Camera controls -----------------------------------------------------
+  const topicsNav = document.getElementById('topics')!;
+  for (const t of village.topics) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = t.title;
+    btn.addEventListener('click', () => camera.fitBounds(t.bounds));
+    topicsNav.append(btn);
+  }
+  document.getElementById('zoom-in')!.addEventListener('click', () => camera.zoomBy(1.6));
+  document.getElementById('zoom-out')!.addEventListener('click', () => camera.zoomBy(1 / 1.6));
+  document.getElementById('zoom-fit')!.addEventListener('click', () => camera.fitWorld());
+
+  const STEP = 140;
+  window.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    switch (e.key) {
+      case 'Escape': deselect(); break;
+      case 'ArrowLeft': camera.moveBy(-STEP, 0); break;
+      case 'ArrowRight': camera.moveBy(STEP, 0); break;
+      case 'ArrowUp': camera.moveBy(0, -STEP); break;
+      case 'ArrowDown': camera.moveBy(0, STEP); break;
+      case '+': case '=': camera.zoomBy(1.4); break;
+      case '-': case '_': camera.zoomBy(1 / 1.4); break;
+      case '0': camera.fitWorld(); break;
+      default: return;
+    }
+    e.preventDefault();
+  });
+
+  // --- Loop ----------------------------------------------------------------
   let time = 0;
   app.ticker.add((ticker) => {
     const dt = Math.min(ticker.deltaMS / 1000, 0.1);
     time += dt;
     for (const u of updaters) u(dt, time);
+
+    const moved = camera.update(dt);
+    if (moved && selectedId) bubble.move(toClient(selectedBox)); // the bubble follows the map
+    if (!moved) {
+      // Re-sharpen text once the view has settled.
+      const wanted = textResolutionFor(camera.zoom, pixelRatio);
+      if (wanted !== textRes) {
+        textRes = wanted;
+        setTextResolution(wanted);
+      }
+    }
   });
 
-  const onResize = (): void => {
-    layout();
+  app.renderer.on('resize', () => {
+    camera.onResize();
     if (selectedId) bubble.move(toClient(selectedBox));
-  };
-  app.renderer.on('resize', onResize);
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') deselect();
   });
-  layout();
+
+  // Start framed on the first district.
+  camera.fitBounds(village.topics[0]?.bounds ?? { left: 0, top: 0, right: W, bottom: H }, true);
+  camera.update(0);
+  textRes = textResolutionFor(camera.zoom, pixelRatio);
+  setTextResolution(textRes);
 }
 
 start().catch((err) => {
