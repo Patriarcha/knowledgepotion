@@ -57,6 +57,8 @@ export interface FlowDef {
   /** ...and while walking back. */
   cargoBack: Cargo;
   pauseMs: number;
+  /** Wait before the first villager sets off (later workers add their own delay). */
+  startDelayMs: number;
   speed: number;
   /** How many villagers walk this flow. */
   workers: number;

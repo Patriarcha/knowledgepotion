@@ -103,10 +103,90 @@ function drawGranary(): { body: Graphics; hit: Rectangle; width: number } {
   return { body: g, hit: new Rectangle(-104, -146, 208, 150), width: 184 };
 }
 
+function drawCottage(): { body: Graphics; hit: Rectangle; width: number } {
+  const g = new Graphics();
+  g.ellipse(12, -2, 92, 17).fill({ color: 0x000000, alpha: 0.24 });
+
+  // Whitewashed walls on a stone base.
+  g.rect(-70, -50, 140, 50).fill(0xf1e9d6).stroke({ width: 3, color: OUTLINE });
+  g.rect(-70, -9, 140, 9).fill(0xa59f94).stroke({ width: 2, color: OUTLINE });
+
+  // Blue door.
+  g.roundRect(-14, -38, 28, 38, 6).fill(0x4a6f9c).stroke({ width: 2.5, color: OUTLINE });
+  g.circle(8, -18, 2).fill(0xe8c15a);
+
+  // Windows with flower boxes.
+  for (const x of [-58, 34]) {
+    g.rect(x, -42, 24, 20).fill(0x9fd3e8).stroke({ width: 2.5, color: OUTLINE });
+    g.moveTo(x + 12, -42).lineTo(x + 12, -22).moveTo(x, -32).lineTo(x + 24, -32);
+    g.stroke({ width: 1.4, color: OUTLINE });
+    g.rect(x - 2, -20, 28, 6).fill(0x7a4a24).stroke({ width: 1.5, color: OUTLINE });
+    for (let i = 0; i < 4; i++) g.circle(x + 3 + i * 6.5, -22, 2.6).fill(i % 2 ? 0xffe14d : 0xff8fb1);
+  }
+
+  // Slate-blue roof.
+  g.poly([-82, -46, 82, -46, 74, -86, -74, -86]).fill(0x587aa3).stroke({ width: 3, color: 0x2b4560 });
+  g.poly([-74, -86, 74, -86, 64, -112, -64, -112]).fill(0x3f5f85).stroke({ width: 3, color: 0x2b4560 });
+  for (const y of [-56, -66, -76]) g.moveTo(-78 + (y + 46) * -0.2, y).lineTo(78 - (y + 46) * -0.2, y);
+  g.stroke({ width: 1.4, color: 0x2b4560, alpha: 0.5 });
+  g.moveTo(-74, -86).lineTo(74, -86).stroke({ width: 4, color: 0x2b4560 });
+  g.rect(-76, -46, 152, 6).fill({ color: 0x000000, alpha: 0.2 });
+
+  // Chimney.
+  g.rect(28, -130, 16, 28).fill(0x9a8f86).stroke({ width: 2.5, color: OUTLINE });
+  g.rect(25, -134, 22, 6).fill(0x6f665f).stroke({ width: 2, color: OUTLINE });
+
+  // Letterbox by the door: where the orders are written.
+  g.rect(60, -24, 4, 24).fill(0x7a4a24);
+  g.roundRect(52, -34, 20, 12, 3).fill(0xc0392b).stroke({ width: 2, color: 0x6b1d12 });
+  g.rect(55, -31, 14, 2).fill(0xfff4d6);
+
+  return { body: g, hit: new Rectangle(-84, -136, 168, 140), width: 140 };
+}
+
+function drawGate(): { body: Graphics; hit: Rectangle; width: number } {
+  const g = new Graphics();
+  g.ellipse(14, -2, 120, 19).fill({ color: 0x000000, alpha: 0.24 });
+
+  // Wooden palisade wings: the village wall.
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 6; i++) {
+      const x = side === -1 ? -112 + i * 8.5 : 62 + i * 8.5;
+      g.poly([x, -46, x + 4, -54, x + 8, -46, x + 8, 0, x, 0]).fill(0xa8793f).stroke({ width: 1.6, color: OUTLINE });
+    }
+  }
+
+  // Stone towers.
+  for (const x of [-62, 22]) {
+    g.rect(x, -98, 40, 98).fill(0x9b988f).stroke({ width: 3, color: OUTLINE });
+    for (let y = -84; y < 0; y += 16) g.moveTo(x, y).lineTo(x + 40, y);
+    g.stroke({ width: 1.4, color: 0x6f6d66, alpha: 0.8 });
+    g.rect(x + 6, -76, 8, 14).fill(0x2b1d12); // arrow slit
+    // Conical wooden roof.
+    g.poly([x - 6, -98, x + 46, -98, x + 20, -144]).fill(0x8a3a2b).stroke({ width: 3, color: 0x4a1d14 });
+    g.moveTo(x + 20, -98).lineTo(x + 20, -144).stroke({ width: 1.4, color: 0x4a1d14, alpha: 0.7 });
+  }
+
+  // Arch between the towers with a half-raised portcullis.
+  g.rect(-22, -74, 44, 74).fill(0x8d8a82).stroke({ width: 3, color: OUTLINE });
+  g.moveTo(-18, 0).lineTo(-18, -50).arc(0, -50, 18, Math.PI, 0).lineTo(18, 0).closePath();
+  g.fill(0x2b1d12);
+  for (const x of [-12, -4, 4, 12]) g.moveTo(x, -62).lineTo(x, -30);
+  g.stroke({ width: 2.2, color: 0x6b6b66 });
+
+  // Banner on the left tower.
+  g.moveTo(-42, -144).lineTo(-42, -170).stroke({ width: 2.5, color: OUTLINE });
+  g.poly([-42, -170, -18, -164, -42, -156]).fill(0xc0392b).stroke({ width: 1.6, color: 0x6b1d12 });
+
+  return { body: g, hit: new Rectangle(-114, -172, 228, 176), width: 150 };
+}
+
 /** One drawing function per building kind (see registry.ts). */
 const DRAW: Record<BuildingKind, () => { body: Graphics; hit: Rectangle; width: number }> = {
   bakery: drawBakery,
   granary: drawGranary,
+  cottage: drawCottage,
+  gate: drawGate,
 };
 
 export function createBuilding(def: BuildingDef, onSelect: (e: FederatedPointerEvent) => void): BuildingHandle {

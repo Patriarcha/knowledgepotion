@@ -102,6 +102,7 @@ export function parseTopic(raw: unknown, file: string): TopicDef {
       cargoForward: oneOf(o, 'cargoForward', where, CARGO_KINDS, 'request'),
       cargoBack: oneOf(o, 'cargoBack', where, CARGO_KINDS, 'data'),
       pauseMs: num(o, 'pauseMs', where, 0, 20000, 1000),
+      startDelayMs: num(o, 'startDelayMs', where, 0, 60000, 0),
       speed: num(o, 'speed', where, 10, 400, 100),
       workers: Math.round(num(o, 'workers', where, 1, 8, 1)),
       info: info(o.info, `${where}.info`),

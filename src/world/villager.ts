@@ -97,7 +97,7 @@ export function createVillager(
   let d = 0;
   let dir: 1 | -1 = 1;
   let stopIdx = 0;
-  let waiting = 0.6 + index * 2.4;
+  let waiting = 0.6 + index * 2.4 + flow.startDelayMs / 1000;
   let phase = 0;
   let time = 0;
   let selected = false;

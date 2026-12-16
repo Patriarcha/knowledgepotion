@@ -2,13 +2,15 @@
 
 A living top-down village that explains IT. Click a building, the road or the villager to read what it stands for.
 
-**Slice 0** (this version): one road, two buildings, one villager.
+**Slice 2** (this version): the "web request" story with a client, load balancer, two application servers and a database.
 
 | Village | IT |
 |---|---|
-| Bakery | Application server |
+| Cottage | Client (browser or app) |
+| Town Gate | Load balancer |
+| Bakery 1 and 2 | Application servers |
 | Granary | Database |
-| Road | Network |
+| Roads | Internet, internal network, database network |
 | Villager with a scroll / a sack | Request / response |
 
 ## Run it
@@ -70,13 +72,14 @@ Drop a new file into `src/data/topics/`. It is picked up automatically, and the 
   "flows": [
     { "id": "flow-water", "stops": ["bakery", "well"],
       "cargoForward": "request", "cargoBack": "data",
-      "speed": 100, "pauseMs": 1000, "workers": 2,
+      "speed": 100, "pauseMs": 1000, "workers": 2, "startDelayMs": 0,
       "info": { "title": "...", "itTerm": "...", "village": "...", "it": "..." } }
   ]
 }
 ```
 
 - `at` is a building's door. Roads start and end at doors; `via` lists the bends.
+- `startDelayMs` makes a flow's first villager wait before setting off, so two flows don't walk in lockstep.
 - A flow only lists its `stops` (building ids). The villager finds the roads between them, goes to the last stop and back, and rests at every stop.
 - Buildings, roads and flows may refer to things from other topic files, so topics can connect to each other. Every `id` must be unique across all files.
 - Mistakes show up as a message on the page that names the file and the field.
