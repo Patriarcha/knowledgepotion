@@ -13,6 +13,9 @@ export const CARGO_LABEL: Record<Cargo, string> = {
   block: 'block',
   coin: 'payment',
   usage: 'usage',
+  example: 'example',
+  verdict: 'verdict',
+  answer: 'answer',
 };
 
 /** What the villager holds. Drawn around (0, 0) = the middle of the item. */
@@ -82,6 +85,27 @@ export function drawCargo(kind: Cargo): Graphics {
       g.roundRect(-10, -9, 20, 18, 2).fill(0xd9b87a).stroke({ width: 1.8, color: 0x6b4a2a });
       for (const x of [-6, -2, 2, 6]) g.moveTo(x, -5).lineTo(x, 3).stroke({ width: 1.5, color: 0x3d2a18 });
       g.moveTo(-8, 4).lineTo(8, -4).stroke({ width: 1.3, color: 0x3d2a18 });
+      break;
+    case 'example':
+      // A card with a picture and its name: one training example.
+      g.roundRect(-9, -10, 18, 20, 2).fill(0xfff4d6).stroke({ width: 1.8, color: 0x7a5a30 });
+      g.rect(-6, -7, 12, 9).fill(0x9ed0ee).stroke({ width: 1, color: 0x4a7a9a });
+      g.circle(-2, -3.5, 1.8).fill(0xf0c84a);
+      g.poly([-6, 2, -1, -3, 2, 0, 4, -1, 6, 2]).fill(0x5fae54);
+      g.moveTo(-5, 6).lineTo(5, 6).stroke({ width: 1.3, color: 0x9a8a6a });
+      break;
+    case 'verdict':
+      // A graded slip: a red cross and a green tick.
+      g.roundRect(-10, -8, 20, 16, 2).fill(0xfff4d6).stroke({ width: 1.8, color: 0x7a5a30 });
+      g.moveTo(-7, -2).lineTo(-3, -5).moveTo(-7, -5).lineTo(-3, -2).stroke({ width: 1.6, color: 0xc0392b });
+      g.moveTo(1, 2).lineTo(3.5, 5).lineTo(8, -3).stroke({ width: 1.8, color: 0x3f8f4a });
+      break;
+    case 'answer':
+      // A glowing scroll: the model's answer.
+      g.roundRect(-9, -8, 18, 16, 3).fill(0xe8f4ff).stroke({ width: 1.8, color: 0x3b6ea5 });
+      g.circle(0, 0, 4).fill(0x5aa7e8).stroke({ width: 1, color: 0x1f4f85 });
+      g.circle(0, 0, 1.6).fill(0xffffff);
+      g.moveTo(-6, -5).lineTo(6, -5).moveTo(-6, 5).lineTo(6, 5).stroke({ width: 1, color: 0x7aa7d0 });
   }
   return g;
 }

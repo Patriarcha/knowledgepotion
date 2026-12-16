@@ -9,10 +9,10 @@ const OUTLINE = 0x3b2a18;
 
 type Hat =
   | 'brimmed' | 'flatcap' | 'helmet' | 'hardhat' | 'straw' | 'hood' | 'feather'
-  | 'chef' | 'beanie' | 'huntercap' | 'wizard' | 'headband';
+  | 'chef' | 'beanie' | 'huntercap' | 'beret' | 'headband';
 type Tool =
   | 'chisel' | 'mallet' | 'pickaxe' | 'pitchfork' | 'rod' | 'bow' | 'axe'
-  | 'quill' | 'satchel' | 'sledge' | 'flask' | 'peel' | 'none';
+  | 'quill' | 'satchel' | 'sledge' | 'book' | 'peel' | 'none';
 
 interface Look {
   /** Shown in the inventory. */
@@ -43,7 +43,7 @@ export const LOOKS: Record<WorkerKind, Look> = {
   hunter: { name: 'Hunter', tunic: 0x4f7a3a, trousers: 0x5a4630, hat: 'huntercap', hatColor: 0x365a2a, tool: 'bow', beard: 0.5, top: -54 },
   woodcutter: { name: 'Woodcutter', tunic: 0xa83a2a, trousers: 0x4a3a2a, hat: 'beanie', hatColor: 0x3a3a3a, tool: 'axe', beard: 0.8, top: -49 },
   smith: { name: 'Smith', tunic: 0xb06a3a, trousers: 0x3a3028, apron: 0x3a3028, hat: 'headband', hatColor: 0xc0392b, tool: 'sledge', beard: 0.8, smudge: true, top: -42 },
-  alchemist: { name: 'Alchemist', tunic: 0x6a3aa8, trousers: 0x3a2a5a, hat: 'wizard', hatColor: 0x4a2a80, tool: 'flask', beard: 0.6, top: -58 },
+  librarian: { name: 'Librarian', tunic: 0x3f7a6a, trousers: 0x4a3a30, apron: 0xe9dfc0, hat: 'beret', hatColor: 0x7a2a4a, tool: 'book', beard: 0.2, top: -48 },
 };
 
 const SKIN = [0xf7d9bd, 0xf2c9a0, 0xe3b088, 0xc68a5c, 0x8d5a3a, 0x6b4128];
@@ -109,11 +109,10 @@ function drawHat(g: Graphics, look: Look): void {
       g.poly([-10, -38, 10, -38, 6, -46, -2, -50, -6, -44]).fill(c).stroke(stroke);
       g.moveTo(4, -45).quadraticCurveTo(9, -52, 12, -53).stroke({ width: 2.2, color: 0xe8e0c8, cap: 'round' });
       break;
-    case 'wizard':
-      g.ellipse(0, -39, 12, 3.8).fill(c).stroke(stroke);
-      g.poly([-8, -39, 8, -39, 2, -58, -1, -57]).fill(shade(c, 1.12)).stroke(stroke);
-      g.circle(-1, -47, 1.4).fill(0xffe27a);
-      g.circle(3, -42.5, 1.1).fill(0xffe27a);
+    case 'beret':
+      g.ellipse(0, -40, 9.5, 4.6).fill(c).stroke(stroke);
+      g.ellipse(2, -42.5, 8, 3.6).fill(shade(c, 1.12)).stroke(stroke);
+      g.circle(-3, -45, 1.6).fill(shade(c, 0.7));
       break;
     case 'headband':
       g.rect(-8, -39.5, 16, 3.4).fill(c).stroke({ width: 1.2, color: OUTLINE });
@@ -173,10 +172,10 @@ function drawTool(g: Graphics, tool: Tool): void {
       handle(-14, -41);
       g.rect(-22, -48, 14, 8).fill(0x5a5f66).stroke({ width: 1.5, color: OUTLINE });
       break;
-    case 'flask':
-      g.rect(-13, -34, 3, 6).fill(0xdfe9f0).stroke({ width: 1, color: OUTLINE });
-      g.circle(-11.5, -24, 5.5).fill(0x7be0a0).stroke({ width: 1.4, color: OUTLINE });
-      g.circle(-13, -26, 1.2).fill(0xffffff);
+    case 'book':
+      g.roundRect(-17, -32, 11, 14, 1.5).fill(0x8a3a30).stroke({ width: 1.4, color: OUTLINE });
+      g.rect(-15.5, -30.5, 8, 11).fill(0xf6ecd0);
+      g.moveTo(-14, -27).lineTo(-9, -27).moveTo(-14, -24).lineTo(-9, -24).stroke({ width: 0.8, color: 0x8a7a5a });
       break;
     case 'peel':
       handle(-14, -48, 0xb98a52);

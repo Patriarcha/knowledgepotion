@@ -68,6 +68,20 @@
       "worker": "farmer"
     },
     {
+      "id": "ai",
+      "title": "Libraries and Oracle",
+      "icon": "🧠",
+      "worker": "librarian",
+      "summary": "Librarians keep a huge library of examples and practise with the Oracle, correcting its guesses until its answers are good.",
+      "concept": "Artificial intelligence: training data, neural networks, training and inference.",
+      "status": "built",
+      "goods": [
+        "example",
+        "verdict",
+        "answer"
+      ]
+    },
+    {
       "id": "baking",
       "title": "Baking and Milling",
       "icon": "🥖",
@@ -116,16 +130,6 @@
       "status": "planned",
       "goods": [],
       "worker": "smith"
-    },
-    {
-      "id": "alchemy",
-      "title": "Alchemy",
-      "icon": "⚗️",
-      "summary": "Alchemists brew the Knowledge Potion: ingredients, trials and a better recipe every time.",
-      "concept": "AI and neural networks: data, training, models.",
-      "status": "planned",
-      "goods": [],
-      "worker": "alchemist"
     }
   ]
 }

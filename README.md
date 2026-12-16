@@ -2,9 +2,11 @@
 
 Living top-down worlds that explain STEM. Each science is a **realm** with its own look, chosen from the menu at the top. Click a building, a road or a villager to read what it stands for.
 
-**Slice 7** (this version): every IT topic is now an economic **branch**, like the production chains in Settlers. Each branch has its own worker, with his own look, and his own buildings. The Inventory (button at the top, or key `I`) shows which topic is which branch, and which branches are still only planned.
+**Slice 8** (this version): the sixth IT district, artificial intelligence (a Library of examples, a Reading Room for training, an Oracle as the model, and a visitor who asks it questions), worked by the Librarian.
 
-Realms: IT (five districts, finished), and Physics, Cosmos and Biology (a themed ground and signposts that describe the planned chapters). Keys 1-4 change the realm.
+**Slice 7**: every IT topic is now an economic **branch**, like the production chains in Settlers. Each branch has its own worker, with his own look, and his own buildings. The Inventory (button at the top, or key `I`) shows which topic is which branch, and which branches are still only planned.
+
+Realms: IT (six districts, finished), and Physics, Cosmos and Biology (a themed ground and signposts that describe the planned chapters). Keys 1-4 change the realm.
 
 ## The IT branches
 
@@ -15,7 +17,8 @@ Realms: IT (five districts, finished), and Physics, Cosmos and Biology (a themed
 | 📯 Post and Couriers | Courier | Events | Workshops and a post office: producers, broker, consumers |
 | ⛏️ Mining and Mint | Miner | Blockchain | The Mine = miners and the proof of work, Archives = nodes |
 | 🌾 Farming and Rent | Farmer | Cloud computing | The Royal Estate = the provider, farms = rented virtual machines |
-| 🥖 🎣 🪓 🏹 🔨 ⚗️ | Baker, fisher, woodcutter, hunter, smith, alchemist | planned | Data pipelines, networks, observability, security, DevOps, AI |
+| 🧠 Libraries and Oracle | Librarian | Artificial intelligence | Library = training data, Reading Room = training (loss and correction), Oracle = the neural network, Visitor = user asking (inference) |
+| 🥖 🎣 🪓 🏹 🔨 | Baker, fisher, woodcutter, hunter, smith | planned | Data pipelines, networks, observability, security, DevOps |
 
 ## Controls
 
@@ -138,5 +141,5 @@ Each realm may have a `branches.json`. It is the list shown in the Inventory:
 
 - `status` is `built` (at least one topic has `"branch": "<id>"`) or `planned` (greyed out, nothing to open yet).
 - To build a planned branch: write a topic with that `branch`, then change its status to `built`.
-- `worker` is one of: citizen, mason, builder, courier, miner, farmer, clerk, baker, fisher, hunter, woodcutter, smith, alchemist. A new profession is a new entry in `LOOKS` in `src/world/workers.ts` plus its name in `src/registry.ts`.
+- `worker` is one of: citizen, mason, builder, courier, miner, farmer, clerk, baker, fisher, hunter, woodcutter, smith, librarian. A new profession is a new entry in `LOOKS` in `src/world/workers.ts` plus its name in `src/registry.ts`.
 - Realms without workers (Physics, Cosmos, Biology) leave `worker` out and show the icon instead.

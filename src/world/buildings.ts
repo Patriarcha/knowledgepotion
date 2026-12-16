@@ -825,6 +825,89 @@ function drawMine(): Drawn {
   };
 }
 
+
+function drawLibrary(): Drawn {
+  const root = new Container();
+  const g = new Graphics();
+  g.ellipse(14, -2, 132, 22).fill({ color: 0x000000, alpha: 0.26 });
+
+  // A wide stone hall with a triangular front and columns.
+  g.rect(-118, -88, 236, 88).fill(0xd8cfb8).stroke({ width: 2.4, color: OUTLINE });
+  speckle(g, -118, -88, 236, 88, 40, 21);
+  g.poly([-128, -88, 0, -140, 128, -88]).fill(0x8a5a3a).stroke({ width: 2.4, color: OUTLINE });
+  g.poly([-110, -90, 0, -132, 110, -90]).fill(0xe9e2d0).stroke({ width: 1.6, color: OUTLINE });
+  g.circle(0, -105, 9).fill(0x3b6ea5).stroke({ width: 1.8, color: OUTLINE });
+  g.circle(0, -105, 3.5).fill(0xffffff);
+
+  // Windows full of books: every one is an example.
+  const cols = [0xc0392b, 0x3b6ea5, 0xe3b04a, 0x3f8f4a, 0x8a4fb0, 0x3aa59a];
+  for (const x of [-96, -52, 28, 72]) {
+    g.roundRect(x, -72, 34, 50, 8).fill(0x3b2f27).stroke({ width: 2, color: OUTLINE });
+    for (let r = 0; r < 3; r++) {
+      for (let i = 0; i < 5; i++) {
+        g.rect(x + 4 + i * 5.4, -66 + r * 15, 4.2, 12).fill(cols[(i + r * 2 + Math.abs(x)) % cols.length]);
+      }
+    }
+  }
+  // Columns and a big door with steps.
+  for (const x of [-118, -62, 62, 118]) g.rect(x - 5, -88, 10, 88).fill(0xece5d2).stroke({ width: 1.6, color: OUTLINE });
+  g.roundRect(-22, -58, 44, 58, 20).fill(0x5a3a20).stroke({ width: 2.2, color: OUTLINE });
+  g.moveTo(0, -56).lineTo(0, 0).stroke({ width: 1.4, color: OUTLINE });
+  g.rect(-34, -4, 68, 4).fill(0xbfb8a4).stroke({ width: 1.4, color: OUTLINE });
+
+  // A cart of books waiting to be read.
+  g.rect(78, -12, 36, 8).fill(0x8a5a2a).stroke({ width: 1.4, color: OUTLINE });
+  for (const [x, y, c] of [[82, -20, 0xc0392b], [94, -22, 0x3b6ea5], [105, -19, 0x3f8f4a]] as const) {
+    g.rect(x, y, 10, 10).fill(c).stroke({ width: 1, color: OUTLINE });
+  }
+  g.circle(86, -4, 4).fill(0x3a3a3a);
+  g.circle(106, -4, 4).fill(0x3a3a3a);
+
+  root.addChild(g);
+  return { body: root, hit: new Rectangle(-130, -142, 262, 146), width: 240 };
+}
+
+function drawOracle(): Drawn {
+  const root = new Container();
+  const g = new Graphics();
+  g.ellipse(14, -2, 112, 20).fill({ color: 0x000000, alpha: 0.26 });
+
+  // A round marble temple with a dome and steps.
+  g.rect(-84, -78, 168, 78).fill(0xe6e0d4).stroke({ width: 2.4, color: OUTLINE });
+  g.poly([-96, -78, -88, -96, 88, -96, 96, -78]).fill(0xcfc8b8).stroke({ width: 2, color: OUTLINE });
+  g.moveTo(-84, -96).quadraticCurveTo(0, -190, 84, -96).fill(0x3b6ea5).stroke({ width: 2.4, color: OUTLINE });
+  g.moveTo(-70, -100).quadraticCurveTo(-20, -168, 0, -170).quadraticCurveTo(-30, -130, -40, -100).fill({ color: 0xffffff, alpha: 0.18 });
+  g.rect(-96, -6, 192, 6).fill(0xbfb8a4).stroke({ width: 1.4, color: OUTLINE });
+  g.rect(-90, -12, 180, 6).fill(0xcfc8b8).stroke({ width: 1.4, color: OUTLINE });
+  for (const x of [-72, -36, 36, 72]) g.rect(x - 5, -78, 10, 66).fill(0xf4efe3).stroke({ width: 1.6, color: OUTLINE });
+
+  // A glowing network on the back wall: layers of nodes joined by lines.
+  g.roundRect(-26, -72, 52, 56, 6).fill(0x1f2f4a).stroke({ width: 2, color: OUTLINE });
+  const layers = [[-14, 0, 14], [-20, -7, 7, 20], [-10, 10]] as const;
+  const pos: [number, number][][] = layers.map((ys, li) => ys.map((y) => [-16 + li * 16, -44 + y] as [number, number]));
+  for (let li = 0; li < pos.length - 1; li++)
+    for (const a of pos[li]) for (const b of pos[li + 1]) g.moveTo(a[0], a[1]).lineTo(b[0], b[1]).stroke({ width: 0.9, color: 0x5aa7e8, alpha: 0.7 });
+  for (const layer of pos) for (const [x, y] of layer) g.circle(x, y, 3.2).fill(0xbfe3ff).stroke({ width: 1, color: 0x2a6aa8 });
+
+  // A crystal on top that pulses when the oracle thinks.
+  const glow = new Graphics();
+  glow.circle(0, 0, 22).fill({ color: 0x7ec8ff, alpha: 0.28 });
+  glow.poly([0, -11, 7, 0, 0, 11, -7, 0]).fill(0xbfe3ff).stroke({ width: 1.8, color: 0x2a6aa8 });
+  glow.position.set(0, -182);
+  g.moveTo(0, -176).lineTo(0, -170).stroke({ width: 2, color: OUTLINE });
+
+  root.addChild(g, glow);
+  return {
+    body: root,
+    hit: new Rectangle(-98, -196, 196, 200),
+    width: 200,
+    animate: (t) => {
+      glow.alpha = 0.7 + 0.3 * Math.sin(t * 2.6);
+      glow.scale.set(1 + 0.08 * Math.sin(t * 2.6));
+    },
+  };
+}
+
 function drawFarm(): Drawn {
   const g = new Graphics();
   g.ellipse(14, -2, 122, 20).fill({ color: 0x000000, alpha: 0.24 });
@@ -883,6 +966,8 @@ const DRAW: Record<BuildingKind, () => Drawn> = {
   quarry: drawQuarry,
   mine: drawMine,
   farm: drawFarm,
+  library: drawLibrary,
+  oracle: drawOracle,
 };
 
 // One light for all buildings.

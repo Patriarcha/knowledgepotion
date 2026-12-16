@@ -1,0 +1,165 @@
+{
+  "id": "ai",
+  "order": 6,
+  "title": "Artificial intelligence",
+  "branch": "ai",
+  "buildings": [
+    {
+      "id": "library",
+      "kind": "library",
+      "label": "Library of Examples",
+      "at": {
+        "x": 1850,
+        "y": 1640
+      },
+      "info": {
+        "title": "The Library of Examples",
+        "term": "Training data",
+        "story": "Shelves and shelves of books, and every book is one example: a picture with its correct name, a question with its right answer. The more examples the librarians have, and the more different they are, the more the Oracle can learn. A bad or one-sided book on the shelf teaches bad habits.",
+        "science": "A model learns from a data set of examples, usually with labels (the correct answers). Quantity, variety and quality of the data decide most of what the model can do, and biases in the data end up in the model."
+      }
+    },
+    {
+      "id": "readingroom",
+      "kind": "hall",
+      "label": "Reading Room",
+      "at": {
+        "x": 2300,
+        "y": 1640
+      },
+      "info": {
+        "title": "The Reading Room",
+        "term": "Training",
+        "story": "Here the librarians practise with the Oracle. They take an example, ask the Oracle without showing the answer, and then compare its guess with the right one. When the guess is wrong, they tell the Oracle how far off it was. This is repeated for thousands and thousands of examples.",
+        "science": "Training means showing the model many examples, measuring the error between its prediction and the correct answer (the loss) and nudging its internal numbers (weights) a little in the direction that reduces the error. The method is called gradient descent; the pass of corrections backwards through the network is backpropagation."
+      }
+    },
+    {
+      "id": "oracle",
+      "kind": "oracle",
+      "label": "The Oracle",
+      "at": {
+        "x": 2750,
+        "y": 1640
+      },
+      "info": {
+        "title": "The Oracle",
+        "term": "The model (a neural network)",
+        "story": "The Oracle has read nothing in a book: all it has is a huge web of little connections, each one a bit stronger or weaker. Every correction in the Reading Room changes the strength of some of them. After enough practice, the web gives good answers, even to questions nobody has asked before.",
+        "science": "A neural network is layers of simple units joined by weighted connections. The weights (millions to billions of numbers) are what training changes, and what the model has learned is stored in them. A large language model is such a network trained on a huge amount of text."
+      }
+    },
+    {
+      "id": "visitor",
+      "kind": "cottage",
+      "label": "Visitor's Cottage",
+      "at": {
+        "x": 3150,
+        "y": 1640
+      },
+      "info": {
+        "title": "The Visitor's Cottage",
+        "term": "The user (a prompt)",
+        "story": "A visitor lives here with a question. He doesn't care how the Oracle was trained; he walks to the temple, asks, and waits for the answer. Nobody corrects the Oracle now: it only uses what it has already learned.",
+        "science": "Using a trained model is called inference. The user sends an input (a prompt), the model computes an output from its fixed weights and returns it. Training is expensive and happens first and rarely; inference is cheap by comparison and happens all the time."
+      }
+    }
+  ],
+  "roads": [
+    {
+      "id": "road-books",
+      "from": "library",
+      "to": "readingroom",
+      "info": {
+        "title": "The Book Road",
+        "term": "Loading the data",
+        "story": "A short, busy road. Librarians carry cards from the shelves to the Reading Room, a few at a time, in a different order every day so that they don't learn the order instead of the content.",
+        "science": "Training data is loaded in small batches and shuffled between rounds (epochs), so the model learns the pattern and not the sequence."
+      }
+    },
+    {
+      "id": "road-practice",
+      "from": "readingroom",
+      "to": "oracle",
+      "info": {
+        "title": "The Practice Road",
+        "term": "Training loop",
+        "story": "The librarians walk this road all day: up with a question, back with a correction. Over weeks of walking, the Oracle's guesses get better and better, and the corrections get smaller.",
+        "science": "The training loop is predict, measure the error, adjust the weights, repeat. When the error stops falling, training is finished. Checking on examples the model has never seen shows whether it has learned the pattern or only memorised the book."
+      }
+    },
+    {
+      "id": "road-ask",
+      "from": "oracle",
+      "to": "visitor",
+      "info": {
+        "title": "The Question Road",
+        "term": "Inference",
+        "story": "Visitors use this road, and it is quiet compared to the Practice Road. They bring a question and go home with an answer, and the Oracle is not changed by it.",
+        "science": "In use (inference) the weights do not change. The same trained model can serve many users at once, which is why it is usually offered as a service behind an API."
+      }
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow-collect",
+      "stops": [
+        "library",
+        "readingroom"
+      ],
+      "cargoForward": "example",
+      "cargoBack": "example",
+      "speed": 100,
+      "pauseMs": 900,
+      "workers": 1,
+      "startDelayMs": 0,
+      "worker": "librarian",
+      "info": {
+        "title": "Cards From the Shelves",
+        "term": "Batch of training examples",
+        "story": "The librarian picks a handful of cards from the shelves, each with a picture and its right name, and carries them to the Reading Room.",
+        "science": "A batch is a small group of examples that the model sees in one step. Real training uses millions of examples in batches, over many rounds."
+      }
+    },
+    {
+      "id": "flow-train",
+      "stops": [
+        "readingroom",
+        "oracle"
+      ],
+      "cargoForward": "example",
+      "cargoBack": "verdict",
+      "speed": 100,
+      "pauseMs": 1100,
+      "workers": 2,
+      "startDelayMs": 1200,
+      "worker": "librarian",
+      "info": {
+        "title": "Question Up, Correction Back",
+        "term": "Prediction and loss",
+        "story": "The librarian shows the Oracle a card with the name covered. The Oracle guesses. The librarian checks it against the real name and walks back with a graded slip: a cross, a tick, and how far off the guess was.",
+        "science": "The forward pass produces a prediction. The loss function turns the difference between prediction and truth into one number. That number is what the weights are adjusted to reduce."
+      }
+    },
+    {
+      "id": "flow-ask",
+      "stops": [
+        "visitor",
+        "oracle"
+      ],
+      "cargoForward": "request",
+      "cargoBack": "answer",
+      "speed": 95,
+      "pauseMs": 1300,
+      "workers": 1,
+      "startDelayMs": 600,
+      "worker": "citizen",
+      "info": {
+        "title": "A Question, An Answer",
+        "term": "Prompt and response",
+        "story": "The visitor carries a question to the temple and waits. The Oracle answers from what it has learned, and the visitor walks home with the answer. The answer can be wrong: the Oracle is guessing from patterns, not looking facts up.",
+        "science": "The prompt goes into the model, which predicts the most likely output. Because it is a prediction, it can be confidently wrong (a hallucination), so important answers need checking."
+      }
+    }
+  ]
+}
