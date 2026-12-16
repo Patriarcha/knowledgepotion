@@ -179,3 +179,16 @@ body {
 .bubble-close:hover {
   background: rgba(107, 74, 43, 0.15);
 }
+
+.startup-error {
+  position: fixed;
+  inset: 24px;
+  margin: 0;
+  padding: 18px 22px;
+  overflow: auto;
+  background: var(--parchment);
+  border: 3px solid #a0301f;
+  border-radius: 14px;
+  font: 14px/1.5 Consolas, 'Courier New', monospace;
+  white-space: pre-wrap;
+}

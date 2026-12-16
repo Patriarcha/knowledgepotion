@@ -1,4 +1,6 @@
-// Slice 0 data model. In Slice 1 these shapes are loaded from JSON files.
+import type { BuildingKind, Cargo } from './registry';
+
+export type { BuildingKind, Cargo };
 
 export interface Point {
   x: number;
@@ -16,39 +18,79 @@ export interface Info {
   it: string;
 }
 
-export type BuildingKind = 'bakery' | 'granary';
+// ---------------------------------------------------------------------------
+// Shapes of the JSON files (src/data/world.json and src/data/topics/*.json)
+// ---------------------------------------------------------------------------
+
+export interface WorldDef {
+  width: number;
+  height: number;
+}
 
 export interface BuildingDef {
   id: string;
   kind: BuildingKind;
   label: string;
-  /** Ground contact point = the door. Roads end here. */
-  position: Point;
+  /** Ground contact point = the door. Roads start and end here. */
+  at: Point;
   info: Info;
 }
 
+/** A road connects two buildings; `via` are the bends in between. */
 export interface RoadDef {
   id: string;
-  points: Point[];
+  from: string;
+  to: string;
+  via: Point[];
   info: Info;
 }
 
-export type Cargo = 'request' | 'data';
-
-/** A villager that walks a road back and forth, carrying something. */
+/**
+ * A villager route. `stops` are building ids, visited in order and then in
+ * reverse. The villager finds the roads between stops by itself.
+ */
 export interface FlowDef {
   id: string;
-  roadId: string;
+  stops: string[];
+  /** What is carried while walking along `stops` in order... */
   cargoForward: Cargo;
+  /** ...and while walking back. */
   cargoBack: Cargo;
   pauseMs: number;
   speed: number;
+  /** How many villagers walk this flow. */
+  workers: number;
   info: Info;
 }
 
-export interface VillageDef {
-  world: { width: number; height: number };
+export interface TopicDef {
+  id: string;
+  title: string;
   buildings: BuildingDef[];
   roads: RoadDef[];
   flows: FlowDef[];
+}
+
+// ---------------------------------------------------------------------------
+// What the engine works with after loading: everything resolved to coordinates.
+// ---------------------------------------------------------------------------
+
+export interface Road extends RoadDef {
+  /** Door of `from`, then `via`, then door of `to`. */
+  points: Point[];
+}
+
+export interface Flow extends FlowDef {
+  /** The full walking path through all stops. */
+  path: Point[];
+  /** Distance along `path` at which each stop is reached. */
+  stopAt: number[];
+}
+
+export interface Village {
+  world: WorldDef;
+  topics: { id: string; title: string }[];
+  buildings: BuildingDef[];
+  roads: Road[];
+  flows: Flow[];
 }

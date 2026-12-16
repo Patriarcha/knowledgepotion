@@ -1,6 +1,7 @@
 import { Container, Graphics, Rectangle, Text } from 'pixi.js';
 import type { FederatedPointerEvent } from 'pixi.js';
-import type { Cargo, FlowDef, Point } from '../types';
+import type { Cargo, Flow } from '../types';
+import { CARGO_LABEL, drawCargo } from './cargo';
 
 export interface VillagerHandle {
   view: Container;
@@ -10,33 +11,19 @@ export interface VillagerHandle {
 
 const OUTLINE = 0x3b2a18;
 
-function drawCargo(kind: Cargo): Graphics {
-  const g = new Graphics();
-  if (kind === 'request') {
-    // A rolled-up order with a red seal.
-    g.roundRect(-9, -7, 18, 14, 3).fill(0xfff4d6).stroke({ width: 1.8, color: 0x7a5a30 });
-    g.moveTo(-5, -3).lineTo(5, -3).moveTo(-5, 1).lineTo(2, 1).stroke({ width: 1, color: 0x9a8a6a });
-    g.circle(5, 5, 3).fill(0xc0392b);
-  } else {
-    // A sack of grain.
-    g.ellipse(0, 1, 10, 9).fill(0xe3c15a).stroke({ width: 1.8, color: 0x7a5a1f });
-    g.rect(-3.5, -10, 7, 5).fill(0xb89a55).stroke({ width: 1.2, color: 0x7a5a1f });
-    for (const [x, y] of [[-3, 0], [3, 3], [1, -2]]) g.circle(x, y, 1.1).fill(0xfff2b8);
-  }
-  return g;
-}
-
+/** `index` is this villager's number within its flow; later ones start later. */
 export function createVillager(
-  flow: FlowDef,
-  path: Point[],
+  flow: Flow,
+  index: number,
   onSelect: (e: FederatedPointerEvent) => void,
 ): VillagerHandle {
+  const path = flow.path;
+
   // --- Path sampling -------------------------------------------------------
   const segs = path.slice(0, -1).map((a, i) => {
     const b = path[i + 1];
     return { a, b, len: Math.hypot(b.x - a.x, b.y - a.y) };
   });
-  const total = segs.reduce((s, x) => s + x.len, 0);
   const pointAt = (d: number): { x: number; y: number; dx: number } => {
     let rest = d;
     for (const s of segs) {
@@ -97,15 +84,20 @@ export function createVillager(
   const setCargo = (c: Cargo): void => {
     cargoGfx.request.visible = c === 'request';
     cargoGfx.data.visible = c === 'data';
-    tagText.text = c === 'request' ? 'request' : 'response';
+    tagText.text = CARGO_LABEL[c];
     const w = tagText.width + 14;
     tagBg.clear().roundRect(-w / 2, -9, w, 18, 9).fill({ color: 0xfff6dc, alpha: 0.95 }).stroke({ width: 1.5, color: 0x6b4a2b });
   };
 
   // --- Movement ------------------------------------------------------------
+  // The villager walks `path` to the last stop, then back to the first, and
+  // rests at every stop on the way. `stopIdx` is the stop it is at or leaves from.
+  const stopAt = flow.stopAt;
+  const last = stopAt.length - 1;
   let d = 0;
   let dir: 1 | -1 = 1;
-  let waiting = 0.6;
+  let stopIdx = 0;
+  let waiting = 0.6 + index * 2.4;
   let phase = 0;
   let time = 0;
   let selected = false;
@@ -136,17 +128,12 @@ export function createVillager(
       }
 
       d += dir * flow.speed * dt;
-      let arrived = false;
-      if (d >= total) {
-        d = total;
-        arrived = true;
-      } else if (d <= 0) {
-        d = 0;
-        arrived = true;
-      }
+      const target = stopAt[stopIdx + dir];
+      const arrived = dir === 1 ? d >= target : d <= target;
+      if (arrived) d = target;
 
       const p = pointAt(d);
-      if (p.dx !== 0) inner.scale.x = (p.dx * dir) >= 0 ? 1 : -1;
+      if (p.dx !== 0) inner.scale.x = p.dx * dir >= 0 ? 1 : -1;
       phase += dt * 13;
       inner.y = -Math.abs(Math.sin(phase)) * 2.5;
       legL.y = Math.sin(phase) * 2.5;
@@ -154,10 +141,13 @@ export function createVillager(
       place();
 
       if (arrived) {
-        dir = dir === 1 ? -1 : 1;
+        stopIdx += dir;
         waiting = flow.pauseMs / 1000;
-        // Arrived at the far end: swap what we carry.
-        setCargo(dir === -1 ? flow.cargoBack : flow.cargoForward);
+        // At either end of the route: turn around and swap what is carried.
+        if (stopIdx === 0 || stopIdx === last) {
+          dir = dir === 1 ? -1 : 1;
+          setCargo(dir === 1 ? flow.cargoForward : flow.cargoBack);
+        }
       }
     },
   };

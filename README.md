@@ -36,11 +36,48 @@ The build uses relative asset paths (`base: './'`), so it works under any reposi
 ## Where things are
 
 ```
-src/data/village.ts     the village as data: buildings, roads, villagers, bubble texts
-src/types.ts            the shapes of that data
-src/world/              drawing and animation (terrain, buildings, road, villager)
-src/ui/bubble.ts        the speech bubble (plain HTML)
-src/main.ts             wires everything together
+src/data/world.json          size of the world
+src/data/topics/*.json       the village content: one file per topic
+src/data/load.ts             loads, checks and merges the topic files, finds the walking routes
+src/data/validate.ts         the checks (and the error messages)
+src/registry.ts              the building kinds and cargo kinds the engine can draw
+src/world/                   drawing and animation (terrain, buildings, road, villager, cargo)
+src/ui/bubble.ts             the speech bubble (plain HTML)
+src/main.ts                  wires everything together
 ```
 
-To change a text in a bubble, edit `src/data/village.ts`. Slice 1 moves this data into JSON files so a new topic is a new file.
+## Adding a topic
+
+Drop a new file into `src/data/topics/`. It is picked up automatically, and the dev server reloads on save.
+
+```json
+{
+  "id": "my-topic",
+  "title": "Shown nowhere yet, but required",
+
+  "buildings": [
+    { "id": "well", "kind": "granary", "label": "Well",
+      "at": { "x": 600, "y": 250 },
+      "info": { "title": "...", "itTerm": "...", "village": "...", "it": "..." } }
+  ],
+
+  "roads": [
+    { "id": "road-bakery-well", "from": "bakery", "to": "well",
+      "via": [ { "x": 420, "y": 320 }, { "x": 420, "y": 250 } ],
+      "info": { "title": "...", "itTerm": "...", "village": "...", "it": "..." } }
+  ],
+
+  "flows": [
+    { "id": "flow-water", "stops": ["bakery", "well"],
+      "cargoForward": "request", "cargoBack": "data",
+      "speed": 100, "pauseMs": 1000, "workers": 2,
+      "info": { "title": "...", "itTerm": "...", "village": "...", "it": "..." } }
+  ]
+}
+```
+
+- `at` is a building's door. Roads start and end at doors; `via` lists the bends.
+- A flow only lists its `stops` (building ids). The villager finds the roads between them, goes to the last stop and back, and rests at every stop.
+- Buildings, roads and flows may refer to things from other topic files, so topics can connect to each other. Every `id` must be unique across all files.
+- Mistakes show up as a message on the page that names the file and the field.
+- New building looks and cargo looks are added in `src/registry.ts` plus a drawing function in `src/world/`.

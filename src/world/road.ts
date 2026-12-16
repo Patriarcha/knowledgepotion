@@ -1,6 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
 import type { FederatedPointerEvent } from 'pixi.js';
-import type { RoadDef } from '../types';
+import type { Road } from '../types';
 import { distToPolyline, mulberry32 } from '../util';
 
 export interface RoadHandle {
@@ -10,7 +10,7 @@ export interface RoadHandle {
 
 const HIT_RADIUS = 24;
 
-export function createRoad(def: RoadDef, onSelect: (e: FederatedPointerEvent) => void): RoadHandle {
+export function createRoad(def: Road, onSelect: (e: FederatedPointerEvent) => void): RoadHandle {
   const view = new Container();
   const pts = def.points;
 

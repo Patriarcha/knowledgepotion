@@ -1,6 +1,6 @@
 import { Container, Graphics, Rectangle, Text } from 'pixi.js';
 import type { FederatedPointerEvent } from 'pixi.js';
-import type { BuildingDef } from '../types';
+import type { BuildingDef, BuildingKind } from '../types';
 
 export interface BuildingHandle {
   view: Container;
@@ -103,9 +103,15 @@ function drawGranary(): { body: Graphics; hit: Rectangle; width: number } {
   return { body: g, hit: new Rectangle(-104, -146, 208, 150), width: 184 };
 }
 
+/** One drawing function per building kind (see registry.ts). */
+const DRAW: Record<BuildingKind, () => { body: Graphics; hit: Rectangle; width: number }> = {
+  bakery: drawBakery,
+  granary: drawGranary,
+};
+
 export function createBuilding(def: BuildingDef, onSelect: (e: FederatedPointerEvent) => void): BuildingHandle {
   const view = new Container();
-  const { body, hit, width } = def.kind === 'bakery' ? drawBakery() : drawGranary();
+  const { body, hit, width } = DRAW[def.kind]();
 
   // Selection ring on the ground, behind the building.
   const ring = new Graphics();
@@ -137,8 +143,8 @@ export function createBuilding(def: BuildingDef, onSelect: (e: FederatedPointerE
     }
   }
 
-  view.position.set(def.position.x, def.position.y);
-  view.zIndex = def.position.y;
+  view.position.set(def.at.x, def.at.y);
+  view.zIndex = def.at.y;
   view.hitArea = hit;
   view.eventMode = 'static';
   view.cursor = 'pointer';
@@ -153,10 +159,10 @@ export function createBuilding(def: BuildingDef, onSelect: (e: FederatedPointerE
   return {
     view,
     bounds: {
-      left: def.position.x + hit.x,
-      top: def.position.y + hit.y,
-      right: def.position.x + hit.x + hit.width,
-      bottom: def.position.y + 44, // includes the name label
+      left: def.at.x + hit.x,
+      top: def.at.y + hit.y,
+      right: def.at.x + hit.x + hit.width,
+      bottom: def.at.y + 44, // includes the name label
     },
     setSelected(s: boolean) {
       selected = s;

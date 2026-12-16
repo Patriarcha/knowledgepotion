@@ -1,7 +1,7 @@
 import { Application, Container } from 'pixi.js';
 import type { FederatedPointerEvent } from 'pixi.js';
 import './style.css';
-import { village } from './data/village';
+import { loadVillage } from './data/load';
 import type { Info } from './types';
 import { Bubble } from './ui/bubble';
 import { createBuilding } from './world/buildings';
@@ -14,6 +14,9 @@ interface Selectable {
 }
 
 async function start(): Promise<void> {
+  // Loaded here (not at import time) so a mistake in a JSON file shows up in the
+  // error box below instead of only in the console.
+  const village = loadVillage();
   const { width: W, height: H } = village.world;
 
   const app = new Application();
@@ -74,7 +77,7 @@ async function start(): Promise<void> {
     width: W,
     height: H,
     roads: village.roads.map((r) => r.points),
-    keepClear: village.buildings.map((b) => ({ x: b.position.x, y: b.position.y - 40, rx: 170, ry: 130 })),
+    keepClear: village.buildings.map((b) => ({ x: b.at.x, y: b.at.y - 40, rx: 170, ry: 130 })),
   });
   ground.eventMode = 'static';
   ground.on('pointertap', deselect);
@@ -82,11 +85,9 @@ async function start(): Promise<void> {
 
   // --- Roads (under everything that stands or walks) -----------------------
   const roadsLayer = new Container();
-  const roadPoints = new Map<string, { x: number; y: number }[]>();
   for (const def of village.roads) {
     const road = createRoad(def, (e) => select(def.id, def.info, e));
     selectables.set(def.id, road);
-    roadPoints.set(def.id, def.points);
     roadsLayer.addChild(road.view);
   }
   world.addChild(roadsLayer);
@@ -107,12 +108,14 @@ async function start(): Promise<void> {
   }
 
   for (const flow of village.flows) {
-    const path = roadPoints.get(flow.roadId);
-    if (!path) throw new Error(`Flow ${flow.id} refers to unknown road ${flow.roadId}`);
-    const v = createVillager(flow, path, (e) => select(flow.id, flow.info, e));
-    selectables.set(flow.id, v);
-    entities.addChild(v.view);
-    updaters.push((dt) => v.update(dt));
+    for (let i = 0; i < flow.workers; i++) {
+      // Each worker is selectable on its own, but all show the flow's text.
+      const key = `${flow.id}#${i}`;
+      const v = createVillager(flow, i, (e) => select(key, flow.info, e));
+      selectables.set(key, v);
+      entities.addChild(v.view);
+      updaters.push((dt) => v.update(dt));
+    }
   }
 
   // --- Loop, resize, keyboard ----------------------------------------------
@@ -136,5 +139,9 @@ async function start(): Promise<void> {
 
 start().catch((err) => {
   console.error(err);
-  document.body.insertAdjacentHTML('beforeend', '<p style="color:#fff;padding:1rem">The village failed to start. See the console.</p>');
+  // Show the reason on the page: most start-up failures are a typo in a JSON file.
+  const box = document.createElement('pre');
+  box.className = 'startup-error';
+  box.textContent = `The village failed to start.\n\n${err instanceof Error ? err.message : String(err)}`;
+  document.body.append(box);
 });

@@ -1,0 +1,145 @@
+// Loads src/data/world.json and every src/data/topics/*.json, checks them, and
+// turns them into one Village the engine can draw: roads and walking paths are
+// resolved to coordinates here.
+
+import type { BuildingDef, Flow, Point, Road, TopicDef, Village } from '../types';
+import { parseTopic, parseWorld } from './validate';
+import worldRaw from './world.json';
+
+const topicFiles = import.meta.glob('./topics/*.json', { eager: true, import: 'default' }) as Record<string, unknown>;
+
+function polylineLength(pts: Point[]): number {
+  let total = 0;
+  for (let i = 0; i < pts.length - 1; i++) total += Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+  return total;
+}
+
+interface Edge {
+  to: string;
+  road: Road;
+  reversed: boolean;
+}
+
+/** Cheapest chain of roads from building `a` to building `b` (Dijkstra). */
+function findRoute(a: string, b: string, edges: Map<string, Edge[]>, where: string): Edge[] {
+  const dist = new Map<string, number>([[a, 0]]);
+  const prev = new Map<string, Edge & { from: string }>();
+  const todo = new Set<string>([a]);
+
+  while (todo.size > 0) {
+    let current = '';
+    let best = Infinity;
+    for (const id of todo) {
+      const d = dist.get(id) ?? Infinity;
+      if (d < best) {
+        best = d;
+        current = id;
+      }
+    }
+    todo.delete(current);
+    if (current === b) break;
+    for (const e of edges.get(current) ?? []) {
+      const nd = best + polylineLength(e.road.points);
+      if (nd < (dist.get(e.to) ?? Infinity)) {
+        dist.set(e.to, nd);
+        prev.set(e.to, { ...e, from: current });
+        todo.add(e.to);
+      }
+    }
+  }
+
+  if (!prev.has(b)) fail(where, `no road connects "${a}" to "${b}"`);
+  const route: Edge[] = [];
+  for (let at = b; at !== a; ) {
+    const p = prev.get(at)!;
+    route.unshift(p);
+    at = p.from;
+  }
+  return route;
+}
+
+function fail(where: string, message: string): never {
+  throw new Error(`${where}: ${message}`);
+}
+
+export function loadVillage(): Village {
+  const world = parseWorld(worldRaw, 'world.json');
+
+  const topics: TopicDef[] = Object.keys(topicFiles)
+    .sort()
+    .map((path) => parseTopic(topicFiles[path], path.replace('./', '')));
+
+  // Merge all topics. Ids are shared by buildings, roads and flows (the click
+  // selection uses them), so they must be unique across everything.
+  const seen = new Map<string, string>();
+  const claim = (id: string, owner: string): void => {
+    const other = seen.get(id);
+    if (other) fail(owner, `id "${id}" is already used by ${other}`);
+    seen.set(id, owner);
+  };
+
+  const buildings: BuildingDef[] = [];
+  const roadDefs: TopicDef['roads'] = [];
+  const flowDefs: TopicDef['flows'] = [];
+  for (const t of topics) {
+    for (const b of t.buildings) claim(b.id, `building in topic "${t.id}"`);
+    for (const r of t.roads) claim(r.id, `road in topic "${t.id}"`);
+    for (const f of t.flows) claim(f.id, `flow in topic "${t.id}"`);
+    buildings.push(...t.buildings);
+    roadDefs.push(...t.roads);
+    flowDefs.push(...t.flows);
+  }
+
+  const byId = new Map(buildings.map((b) => [b.id, b]));
+  const inWorld = (p: Point, where: string): void => {
+    if (p.x < 0 || p.y < 0 || p.x > world.width || p.y > world.height) {
+      fail(where, `point (${p.x}, ${p.y}) is outside the world (${world.width} x ${world.height})`);
+    }
+  };
+  for (const b of buildings) inWorld(b.at, `building "${b.id}"`);
+
+  // Roads: door -> bends -> door.
+  const roads: Road[] = roadDefs.map((r) => {
+    const from = byId.get(r.from);
+    const to = byId.get(r.to);
+    if (!from) fail(`road "${r.id}"`, `"from" refers to unknown building "${r.from}"`);
+    if (!to) fail(`road "${r.id}"`, `"to" refers to unknown building "${r.to}"`);
+    if (from === to) fail(`road "${r.id}"`, 'must connect two different buildings');
+    r.via.forEach((p, i) => inWorld(p, `road "${r.id}" via[${i}]`));
+    return { ...r, points: [from.at, ...r.via, to.at] };
+  });
+
+  // Road graph: buildings are nodes, roads are two-way edges.
+  const edges = new Map<string, Edge[]>();
+  const link = (a: string, e: Edge): void => {
+    edges.set(a, [...(edges.get(a) ?? []), e]);
+  };
+  for (const r of roads) {
+    link(r.from, { to: r.to, road: r, reversed: false });
+    link(r.to, { to: r.from, road: r, reversed: true });
+  }
+
+  // Flows: chain the routes between consecutive stops into one walking path.
+  const flows: Flow[] = flowDefs.map((f) => {
+    const where = `flow "${f.id}"`;
+    f.stops.forEach((s) => {
+      if (!byId.has(s)) fail(where, `stop "${s}" is not a building`);
+    });
+
+    const path: Point[] = [byId.get(f.stops[0])!.at];
+    const stopAt = [0];
+    for (let i = 0; i < f.stops.length - 1; i++) {
+      const [a, b] = [f.stops[i], f.stops[i + 1]];
+      if (a === b) fail(where, `stops ${i + 1} and ${i + 2} are the same building ("${a}")`);
+      for (const e of findRoute(a, b, edges, where)) {
+        const pts = e.reversed ? [...e.road.points].reverse() : e.road.points;
+        path.push(...pts.slice(1));
+      }
+      stopAt.push(polylineLength(path));
+    }
+    return { ...f, path, stopAt };
+  });
+
+  return { world, topics: topics.map((t) => ({ id: t.id, title: t.title })), buildings, roads, flows };
+}
+
