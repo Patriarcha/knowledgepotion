@@ -958,37 +958,73 @@ function floatingWorld(r: number, rise: number, make: () => Container, halo: num
   };
 }
 
-function drawStar(): Drawn {
-  const r = 70;
+interface StarPalette {
+  rays: number;
+  rim: number;
+  body: number;
+  mid: number;
+  glint: number;
+  spots: number;
+  halo: number;
+  /** Surface mottling for giants. */
+  grains?: number;
+}
+
+/** A star: a bright ball with a ring of rotating rays. The palette sets its colour. */
+function makeStar(r: number, rise: number, pal: StarPalette, spin = 0.12): Drawn {
   return floatingWorld(
     r,
-    98,
+    rise,
     () => {
       const c = new Container();
       const rays = new Graphics();
       for (let i = 0; i < 14; i++) {
         const a = (i / 14) * Math.PI * 2;
         const len = i % 2 ? r + 18 : r + 30;
-        rays.poly([Math.cos(a - 0.12) * r, Math.sin(a - 0.12) * r, Math.cos(a) * len, Math.sin(a) * len, Math.cos(a + 0.12) * r, Math.sin(a + 0.12) * r]).fill({ color: 0xffb83a, alpha: 0.8 });
+        rays.poly([Math.cos(a - 0.12) * r, Math.sin(a - 0.12) * r, Math.cos(a) * len, Math.sin(a) * len, Math.cos(a + 0.12) * r, Math.sin(a + 0.12) * r]).fill({ color: pal.rays, alpha: 0.8 });
       }
       const body = new Graphics();
-      body.circle(0, 0, r).fill(0xffc93c).stroke({ width: 2.4, color: 0xb86a14 });
-      body.circle(-6, -6, r * 0.78).fill(0xffdf6a);
-      body.circle(-14, -16, r * 0.4).fill({ color: 0xfff6c0, alpha: 0.6 });
-      for (const [x, y, rr] of [[18, 10, 6], [-22, 18, 4.5], [30, -18, 4], [4, -30, 3.5]] as const) body.ellipse(x, y, rr, rr * 0.7).fill({ color: 0xc07a1a, alpha: 0.55 });
+      body.circle(0, 0, r).fill(pal.body).stroke({ width: 2.4, color: pal.rim });
+      body.circle(-r * 0.08, -r * 0.08, r * 0.78).fill(pal.mid);
+      body.circle(-r * 0.2, -r * 0.23, r * 0.4).fill({ color: pal.glint, alpha: 0.6 });
+      const k = r / 70;
+      for (const [x, y, rr] of [[18, 10, 6], [-22, 18, 4.5], [30, -18, 4], [4, -30, 3.5]] as const) body.ellipse(x * k, y * k, rr * k, rr * k * 0.7).fill({ color: pal.spots, alpha: 0.55 });
+      if (pal.grains !== undefined) {
+        const rng = mulberry32(99);
+        for (let i = 0; i < 26; i++) {
+          const a = rng() * Math.PI * 2;
+          const d = Math.sqrt(rng()) * r * 0.86;
+          body.circle(Math.cos(a) * d, Math.sin(a) * d, 3 + rng() * 5).fill({ color: pal.grains, alpha: 0.35 });
+        }
+      }
       c.addChild(rays, body);
       (c as Container & { rays?: Graphics }).rays = rays;
       return c;
     },
-    0xffd36a,
+    pal.halo,
     (_root, hover) => {
       const rays = (hover.children[1] as Container & { rays?: Graphics }).rays!;
       return (t) => {
-        rays.rotation = t * 0.12;
+        rays.rotation = t * spin;
         rays.alpha = 0.8 + 0.2 * Math.sin(t * 2.1);
       };
     },
   );
+}
+
+/** Our Sun: yellow. */
+function drawStar(): Drawn {
+  return makeStar(70, 98, { rays: 0xffb83a, rim: 0xb86a14, body: 0xffc93c, mid: 0xffdf6a, glint: 0xfff6c0, spots: 0xc07a1a, halo: 0xffd36a });
+}
+
+/** A hot blue star, so that it is easy to tell from our Sun. */
+function drawBlueStar(): Drawn {
+  return makeStar(62, 92, { rays: 0x6aa8ff, rim: 0x1f4a9a, body: 0x7ab8ff, mid: 0xb4d8ff, glint: 0xf0f8ff, spots: 0x3a6ac0, halo: 0x8fc8ff }, 0.2);
+}
+
+/** A swollen, cool red giant: huge, dim-looking and mottled. */
+function drawRedGiant(): Drawn {
+  return makeStar(88, 112, { rays: 0xd8482a, rim: 0x7a1e10, body: 0xe5532e, mid: 0xf27a48, glint: 0xffc8a0, spots: 0x8a2010, halo: 0xff6a4a, grains: 0xffb070 }, 0.05);
 }
 
 function drawEarth(): Drawn {
@@ -1145,6 +1181,144 @@ function drawBlackHole(): Drawn {
   };
 }
 
+/** An alien home world: teal seas, amber land and pale pink clouds, so it does not look like Earth. */
+function drawHomeWorld(): Drawn {
+  const r = 58;
+  return floatingWorld(r, 82, () => {
+    return sphere(r, (g) => {
+      g.circle(0, 0, r).fill(0x1d8f8a);
+      g.circle(-6, -8, r * 0.8).fill(0x2aa8a0);
+      g.poly([-34, -22, -20, -36, -4, -30, -10, -14, -22, -4, -34, -8]).fill(0xd9893a).stroke({ width: 1, color: 0x8a4a14 });
+      g.poly([10, -10, 28, -22, 40, -6, 30, 12, 20, 30, 10, 18]).fill(0xe0a050).stroke({ width: 1, color: 0x8a4a14 });
+      g.poly([-20, 22, -6, 20, -4, 40, -18, 44]).fill(0xc9772e);
+      g.ellipse(0, -r + 5, 22, 8).fill(0xd8fff6);
+      g.ellipse(0, r - 5, 18, 6).fill(0xd8fff6);
+      for (const [x, y, w] of [[-22, -10, 20], [18, 2, 18], [-4, 26, 16], [24, -34, 14]] as const) g.ellipse(x, y, w, 4).fill({ color: 0xffd6ea, alpha: 0.7 });
+    });
+  }, 0x7ef0d8);
+}
+
+/** A stellar nursery: a glowing cloud of gas and dust with young stars lighting up inside it. */
+function drawNebula(): Drawn {
+  const r = 78;
+  return floatingWorld(
+    r,
+    96,
+    () => {
+      const c = new Container();
+      const cloud = new Graphics();
+      const rng = mulberry32(5);
+      const tints = [0xd45a9a, 0x8a5ad0, 0x5a8ae0, 0xe87ab8];
+      for (let i = 0; i < 20; i++) {
+        const a = rng() * Math.PI * 2;
+        const d = Math.sqrt(rng()) * r * 0.62;
+        cloud.circle(Math.cos(a) * d, Math.sin(a) * d * 0.8, 20 + rng() * 22).fill({ color: tints[i % tints.length], alpha: 0.22 });
+      }
+      cloud.ellipse(-8, 6, 44, 11).fill({ color: 0x1a1230, alpha: 0.45 }); // dark dust lane
+      cloud.ellipse(18, -14, 30, 7).fill({ color: 0x1a1230, alpha: 0.35 });
+      const stars = new Graphics();
+      c.addChild(cloud, stars);
+      const pts = Array.from({ length: 14 }, () => ({ a: rng() * Math.PI * 2, d: Math.sqrt(rng()) * r * 0.78, p: rng() * 6 }));
+      (c as Container & { redraw?: (t: number) => void }).redraw = (t) => {
+        stars.clear();
+        for (const q of pts) {
+          const tw = 0.5 + 0.5 * Math.sin(t * 2 + q.p);
+          const x = Math.cos(q.a) * q.d;
+          const y = Math.sin(q.a) * q.d * 0.8;
+          stars.circle(x, y, 1.2 + tw * 1.6).fill({ color: 0xffffff, alpha: 0.4 + 0.6 * tw });
+          stars.moveTo(x - 4 - tw * 3, y).lineTo(x + 4 + tw * 3, y).moveTo(x, y - 4 - tw * 3).lineTo(x, y + 4 + tw * 3).stroke({ width: 0.8, color: 0xffffff, alpha: 0.35 * tw });
+        }
+        cloud.rotation = Math.sin(t * 0.15) * 0.08;
+      };
+      return c;
+    },
+    0xe87ab8,
+    (_root, hover) => {
+      const nb = hover.children[1] as Container & { redraw?: (t: number) => void };
+      return (t) => nb.redraw?.(t);
+    },
+  );
+}
+
+/** A white dwarf: a tiny, very bright core inside a faint shell of the gas it shed. */
+function drawWhiteDwarf(): Drawn {
+  const r = 26;
+  return floatingWorld(
+    r,
+    76,
+    () => {
+      const c = new Container();
+      const shell = new Graphics();
+      const core = new Graphics();
+      core.circle(0, 0, r).fill(0xeaf6ff).stroke({ width: 2, color: 0x4a7ab0 });
+      core.circle(-4, -4, r * 0.55).fill({ color: 0xffffff, alpha: 0.9 });
+      c.addChild(shell, core);
+      (c as Container & { redraw?: (t: number) => void }).redraw = (t) => {
+        shell.clear();
+        for (const [k, a] of [[0, 0.22], [0.5, 0.16]] as const) {
+          const u = (t * 0.12 + k) % 1; // expanding, fading rings
+          const rr = r + 14 + u * 44;
+          shell.circle(0, 0, rr).stroke({ width: 7 - u * 4, color: 0x7ef0d8, alpha: a * (1 - u) * 2 });
+        }
+        shell.circle(0, 0, r + 12).fill({ color: 0x7ef0d8, alpha: 0.12 });
+      };
+      return c;
+    },
+    0xbfe6ff,
+    (_root, hover) => {
+      const wd = hover.children[1] as Container & { redraw?: (t: number) => void };
+      return (t) => wd.redraw?.(t);
+    },
+  );
+}
+
+/** A supernova: a flash that blows out a ring of glowing debris, again and again. */
+function drawSupernova(): Drawn {
+  const r = 54;
+  return floatingWorld(
+    r,
+    96,
+    () => {
+      const c = new Container();
+      const blast = new Graphics();
+      c.addChild(blast);
+      const rng = mulberry32(11);
+      const bits = Array.from({ length: 28 }, () => ({ a: rng() * Math.PI * 2, v: 0.7 + rng() * 0.5, s: 1.2 + rng() * 2 }));
+      (c as Container & { redraw?: (t: number) => void }).redraw = (t) => {
+        blast.clear();
+        const u = (t / 5) % 1; // one explosion every 5 seconds
+        const grow = 1 - Math.pow(1 - u, 2.2);
+        const rr = 10 + grow * 70;
+        const fade = Math.max(0, 1 - u * 1.15);
+        // Shock shells.
+        blast.circle(0, 0, rr).stroke({ width: 10 * (1 - u) + 2, color: 0xff7a3a, alpha: 0.55 * fade });
+        blast.circle(0, 0, rr * 0.72).stroke({ width: 6 * (1 - u) + 1, color: 0xffc060, alpha: 0.6 * fade });
+        blast.circle(0, 0, rr * 0.45).fill({ color: 0xff9a4a, alpha: 0.25 * fade });
+        // Flying debris.
+        for (const b of bits) {
+          const d = grow * 82 * b.v;
+          blast.circle(Math.cos(b.a) * d, Math.sin(b.a) * d, b.s * (1 - u * 0.6)).fill({ color: 0xffe0a0, alpha: 0.9 * fade });
+        }
+        // The flash and the dying core.
+        const flash = Math.max(0, 1 - u * 5);
+        blast.circle(0, 0, 14 + flash * 34).fill({ color: 0xffffff, alpha: 0.35 + 0.65 * flash });
+        blast.circle(0, 0, 9).fill(0xffffff);
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2 + 0.4;
+          const len = (14 + flash * 70) * (i % 2 ? 0.7 : 1);
+          blast.moveTo(0, 0).lineTo(Math.cos(a) * len, Math.sin(a) * len).stroke({ width: 3 * flash + 1, color: 0xffffff, alpha: 0.4 + 0.6 * flash });
+        }
+      };
+      return c;
+    },
+    0xff9a4a,
+    (_root, hover) => {
+      const sn = hover.children[1] as Container & { redraw?: (t: number) => void };
+      return (t) => sn.redraw?.(t);
+    },
+  );
+}
+
 function drawFarm(): Drawn {
   const g = new Graphics();
   g.ellipse(14, -2, 122, 20).fill({ color: 0x000000, alpha: 0.24 });
@@ -1211,6 +1385,12 @@ const DRAW: Record<BuildingKind, () => Drawn> = {
   gasgiant: drawJupiter,
   station: drawStation,
   blackhole: drawBlackHole,
+  bluestar: drawBlueStar,
+  homeworld: drawHomeWorld,
+  nebula: drawNebula,
+  redgiant: drawRedGiant,
+  whitedwarf: drawWhiteDwarf,
+  supernova: drawSupernova,
 };
 
 // One light for all buildings.

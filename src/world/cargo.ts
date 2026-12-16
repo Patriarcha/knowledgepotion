@@ -20,6 +20,8 @@ export const CARGO_LABEL: Record<Cargo, string> = {
   payload: 'payload',
   sample: 'sample',
   signal: 'signal',
+  gas: 'gas',
+  element: 'elements',
 };
 
 /** What the villager holds. Drawn around (0, 0) = the middle of the item. */
@@ -137,6 +139,22 @@ export function drawCargo(kind: Cargo): Graphics {
       // Radio waves from a small dish.
       g.moveTo(-9, 6).quadraticCurveTo(-9, -4, 1, -4).lineTo(1, 6).fill(0xdcdfe4).stroke({ width: 1.6, color: 0x4a5058 });
       for (const r of [6, 10, 14]) g.arc(1, 0, r, -0.9, 0.9).stroke({ width: 1.5, color: 0x5aa7e8 });
+      break;
+    case 'gas':
+      // A swirl of glowing gas.
+      g.circle(-3, 2, 6).fill({ color: 0xd45a9a, alpha: 0.85 });
+      g.circle(4, -2, 6).fill({ color: 0x8a5ad0, alpha: 0.85 });
+      g.circle(0, 5, 5).fill({ color: 0x5a8ae0, alpha: 0.8 });
+      g.circle(-2, -4, 4).fill({ color: 0xffd0ea, alpha: 0.7 });
+      g.moveTo(-8, 0).quadraticCurveTo(-2, -9, 8, -3).stroke({ width: 1.2, color: 0xffffff, alpha: 0.7 });
+      break;
+    case 'element':
+      // A tiny atom: the heavy elements a star leaves behind.
+      g.ellipse(0, 0, 11, 4.5).stroke({ width: 1.3, color: 0x5a7aa8 });
+      g.ellipse(0, 0, 11, 4.5).stroke({ width: 1.3, color: 0x5a7aa8 });
+      g.circle(0, 0, 4).fill(0xf0c84a).stroke({ width: 1.3, color: 0x8a6a10 });
+      g.circle(10, 0, 2).fill(0x7ec8ff);
+      g.circle(-6, 4, 2).fill(0x7ec8ff);
   }
   return g;
 }

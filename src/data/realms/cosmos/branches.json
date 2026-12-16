@@ -19,10 +19,16 @@
       "id": "stars",
       "title": "The Life of a Star",
       "icon": "🌟",
-      "summary": "A star is born in a cloud of gas, shines for ages, then swells and collapses. Its ash becomes the material for new worlds.",
-      "concept": "Stellar birth, fusion, red giants, supernovae.",
-      "status": "planned",
-      "goods": []
+      "summary": "A cloud of gas becomes a star, swells into a red giant, and ends as a quiet white dwarf or a violent supernova. Its ash feeds new stars.",
+      "concept": "Nebulae, fusion, the main sequence, red giants, supernovae and where the elements come from.",
+      "status": "built",
+      "goods": [
+        "gas",
+        "light",
+        "signal",
+        "element"
+      ],
+      "worker": "sail"
     },
     {
       "id": "galaxies",

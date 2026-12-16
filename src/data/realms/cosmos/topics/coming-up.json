@@ -19,26 +19,11 @@
       }
     },
     {
-      "id": "cosmos-plan-2",
-      "kind": "signpost",
-      "label": "The Life of a Star",
-      "at": {
-        "x": 860,
-        "y": 880
-      },
-      "info": {
-        "title": "The Life of a Star",
-        "term": "Planned chapter",
-        "story": "A bonfire that is lit, burns steadily for ages, then swells and collapses. Its ash is carried off to build the next star.",
-        "science": "Birth in nebulae, nuclear fusion, red giants, supernovae and how heavy elements are made."
-      }
-    },
-    {
       "id": "cosmos-plan-3",
       "kind": "signpost",
       "label": "Galaxies",
       "at": {
-        "x": 1140,
+        "x": 1000,
         "y": 880
       },
       "info": {

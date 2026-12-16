@@ -1,0 +1,420 @@
+{
+  "id": "star-life",
+  "order": 2,
+  "title": "The Life of a Star",
+  "branch": "stars",
+  "buildings": [
+    {
+      "id": "nebula",
+      "kind": "nebula",
+      "label": "The Nebula",
+      "at": {
+        "x": 4800,
+        "y": 700
+      },
+      "info": {
+        "title": "The Nebula",
+        "term": "Nebula, stellar nursery",
+        "story": "Every story on this map starts here: a huge, slow cloud of gas and dust, thousands of times wider than the Solar System. Where the cloud is thickest, it starts to clump, and a bright spark will appear in the middle of each clump.",
+        "science": "A nebula is mostly hydrogen, with some helium and a little dust. When part of it becomes dense enough, gravity makes it collapse and heat up. The clump becomes a protostar, and young stars light up inside the cloud. A star takes about a million years to form. The Orion Nebula, about 1,300 light years away, is a nursery you can see with binoculars."
+      }
+    },
+    {
+      "id": "star",
+      "kind": "star",
+      "label": "Main-Sequence Star",
+      "at": {
+        "x": 5250,
+        "y": 700
+      },
+      "info": {
+        "title": "The Main-Sequence Star",
+        "term": "Stable star (like the Sun)",
+        "story": "The longest and calmest chapter. The star burns its fuel at a steady pace, and nothing much changes for billions of years. It is a standoff: gravity pulls everything in, and the heat of the fire pushes everything out.",
+        "science": "A main-sequence star fuses hydrogen into helium in its core. The outward pressure of the hot gas exactly balances gravity, so the star stays the same size. About 90% of a star's life is spent here. The Sun is 4.6 billion years old and has about 5 billion years left. A star's mass decides everything: big stars burn fast and live for millions of years, small red dwarfs burn slowly and can live for trillions."
+      }
+    },
+    {
+      "id": "giant",
+      "kind": "redgiant",
+      "label": "Red Giant",
+      "at": {
+        "x": 5700,
+        "y": 700
+      },
+      "info": {
+        "title": "The Red Giant",
+        "term": "Red giant (or red supergiant)",
+        "story": "The fire is running low, and the star changes. It swells to a hundred times its size and turns red and cool on the outside, while its heart shrinks and burns hotter. A star this big would swallow its nearest planets.",
+        "science": "When hydrogen in the core is used up, the core shrinks and heats, and the outer layers expand and cool, which makes the star red. The core can now fuse helium into carbon and oxygen. In about 5 billion years the Sun will become a red giant and swallow Mercury and Venus, and perhaps Earth. Very massive stars become red supergiants, like Betelgeuse in Orion."
+      }
+    },
+    {
+      "id": "dwarf",
+      "kind": "whitedwarf",
+      "label": "White Dwarf",
+      "at": {
+        "x": 6150,
+        "y": 700
+      },
+      "info": {
+        "title": "The White Dwarf",
+        "term": "White dwarf and planetary nebula",
+        "story": "A quiet ending for a small star. The outer layers drift away as a glowing ring of gas, and what is left is a tiny, hot, white ember. It simply cools down for ever.",
+        "science": "Stars up to about 8 times the Sun's mass end this way. The shed gas is a planetary nebula (nothing to do with planets). The core left behind is a white dwarf: about as big as Earth, but with half the mass of the Sun, so a teaspoon of it weighs several tonnes. It cools slowly over many billions of years. Above 1.4 solar masses (the Chandrasekhar limit) a white dwarf could not stay stable."
+      }
+    },
+    {
+      "id": "nova",
+      "kind": "supernova",
+      "label": "Supernova",
+      "at": {
+        "x": 5700,
+        "y": 1060
+      },
+      "info": {
+        "title": "The Supernova",
+        "term": "Supernova (core collapse)",
+        "story": "A violent ending for a giant star. The heart gives up, and in a moment the whole star blows apart. For a few weeks it shines brighter than a whole galaxy of stars, then the glow fades.",
+        "science": "A star more than about 8 times the Sun's mass keeps fusing heavier elements until its core is iron, which gives no energy by fusion. The core collapses in a fraction of a second and the outer layers explode. The blast makes the elements heavier than iron, like gold. What is left is a neutron star or, for the heaviest stars, a black hole (see Gravity and Black Holes). In a galaxy like ours there are roughly one or two supernovae a century."
+      }
+    }
+  ],
+  "roads": [
+    {
+      "id": "route-birth",
+      "from": "nebula",
+      "to": "star",
+      "via": [
+        {
+          "x": 4837,
+          "y": 718
+        },
+        {
+          "x": 4875,
+          "y": 733
+        },
+        {
+          "x": 4912,
+          "y": 745
+        },
+        {
+          "x": 4950,
+          "y": 753
+        },
+        {
+          "x": 4988,
+          "y": 758
+        },
+        {
+          "x": 5025,
+          "y": 760
+        },
+        {
+          "x": 5062,
+          "y": 758
+        },
+        {
+          "x": 5100,
+          "y": 753
+        },
+        {
+          "x": 5138,
+          "y": 745
+        },
+        {
+          "x": 5175,
+          "y": 733
+        },
+        {
+          "x": 5212,
+          "y": 718
+        }
+      ],
+      "info": {
+        "title": "The Collapse Lane",
+        "term": "Star formation",
+        "story": "The first lane is short, because a star is made quickly compared with how long it lives. Gas runs down it into the middle, heating up as it goes.",
+        "science": "Gravity pulls a clump of gas together, and the gas grows hot. When the core reaches about 10 million degrees, hydrogen nuclei begin to fuse, and the star switches on. Radiation pressure then stops the collapse."
+      }
+    },
+    {
+      "id": "route-aging",
+      "from": "star",
+      "to": "giant",
+      "via": [
+        {
+          "x": 5287,
+          "y": 718
+        },
+        {
+          "x": 5325,
+          "y": 733
+        },
+        {
+          "x": 5362,
+          "y": 745
+        },
+        {
+          "x": 5400,
+          "y": 753
+        },
+        {
+          "x": 5438,
+          "y": 758
+        },
+        {
+          "x": 5475,
+          "y": 760
+        },
+        {
+          "x": 5512,
+          "y": 758
+        },
+        {
+          "x": 5550,
+          "y": 753
+        },
+        {
+          "x": 5588,
+          "y": 745
+        },
+        {
+          "x": 5625,
+          "y": 733
+        },
+        {
+          "x": 5662,
+          "y": 718
+        }
+      ],
+      "info": {
+        "title": "The Long Lane",
+        "term": "Main-sequence lifetime",
+        "story": "Notice that nothing much happens on this lane. For nearly all of its life the star just shines.",
+        "science": "The time on the main sequence goes as the mass to the power of about -2.5: a star with 10 times the Sun's mass lasts only some 20 to 30 million years, while the Sun lasts about 10 billion."
+      }
+    },
+    {
+      "id": "route-fade",
+      "from": "giant",
+      "to": "dwarf",
+      "via": [
+        {
+          "x": 5737,
+          "y": 718
+        },
+        {
+          "x": 5775,
+          "y": 733
+        },
+        {
+          "x": 5812,
+          "y": 745
+        },
+        {
+          "x": 5850,
+          "y": 753
+        },
+        {
+          "x": 5888,
+          "y": 758
+        },
+        {
+          "x": 5925,
+          "y": 760
+        },
+        {
+          "x": 5962,
+          "y": 758
+        },
+        {
+          "x": 6000,
+          "y": 753
+        },
+        {
+          "x": 6038,
+          "y": 745
+        },
+        {
+          "x": 6075,
+          "y": 733
+        },
+        {
+          "x": 6112,
+          "y": 718
+        }
+      ],
+      "info": {
+        "title": "The Quiet Lane",
+        "term": "Fate of small stars",
+        "story": "The lane for lighter stars. It ends softly: the star lets go of its outer layers and fades away.",
+        "science": "Stars like the Sun finish as white dwarfs. Because nothing more can burn, they cool gradually, in the end to cold black dwarfs. The universe is not old enough yet for any black dwarf to have formed."
+      }
+    },
+    {
+      "id": "route-blast",
+      "from": "giant",
+      "to": "nova",
+      "via": [
+        {
+          "x": 5700,
+          "y": 880
+        }
+      ],
+      "info": {
+        "title": "The Violent Lane",
+        "term": "Fate of massive stars",
+        "story": "A short, steep lane that only the heaviest stars take. It ends in a bang.",
+        "science": "Stars above about 8 solar masses end in a core-collapse supernova. The giant's fuel is used faster at each stage: carbon lasts centuries, silicon only days, and the last stage of iron lasts a moment."
+      }
+    },
+    {
+      "id": "route-recycle",
+      "from": "nova",
+      "to": "nebula",
+      "via": [
+        {
+          "x": 5636,
+          "y": 1114
+        },
+        {
+          "x": 5571,
+          "y": 1156
+        },
+        {
+          "x": 5507,
+          "y": 1185
+        },
+        {
+          "x": 5443,
+          "y": 1202
+        },
+        {
+          "x": 5379,
+          "y": 1207
+        },
+        {
+          "x": 5314,
+          "y": 1200
+        },
+        {
+          "x": 5250,
+          "y": 1180
+        },
+        {
+          "x": 5186,
+          "y": 1148
+        },
+        {
+          "x": 5121,
+          "y": 1104
+        },
+        {
+          "x": 5057,
+          "y": 1048
+        },
+        {
+          "x": 4993,
+          "y": 979
+        },
+        {
+          "x": 4929,
+          "y": 898
+        },
+        {
+          "x": 4864,
+          "y": 805
+        }
+      ],
+      "info": {
+        "title": "The Recycling Lane",
+        "term": "Stellar recycling",
+        "story": "The longest lane of all goes back to the start. The ash from the dead star flows out into the cloud, and new stars will be built from it.",
+        "science": "Hydrogen and helium came from the Big Bang. Nearly every heavier element (the carbon in us, the oxygen we breathe, the iron in our blood) was made inside stars and scattered by their deaths. The Sun and its planets formed from gas enriched by earlier stars: we are made of star stuff."
+      }
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow-birth",
+      "stops": [
+        "nebula",
+        "star"
+      ],
+      "cargoForward": "gas",
+      "cargoBack": "light",
+      "speed": 105,
+      "pauseMs": 1100,
+      "workers": 2,
+      "startDelayMs": 0,
+      "worker": "sail",
+      "info": {
+        "title": "Gas Down, First Light Back",
+        "term": "Gravitational collapse",
+        "story": "Sails carry gas from the cloud into the new star, and bring the first light of the star back to the cloud. The dark clump has become a sun.",
+        "science": "A collapsing cloud turns gravitational energy into heat. When fusion starts, the new star shines, and its light and wind begin to clear away the gas around it."
+      }
+    },
+    {
+      "id": "flow-aging",
+      "stops": [
+        "star",
+        "giant"
+      ],
+      "cargoForward": "signal",
+      "cargoBack": "signal",
+      "speed": 95,
+      "pauseMs": 1400,
+      "workers": 1,
+      "startDelayMs": 700,
+      "worker": "probe",
+      "info": {
+        "title": "A Probe Takes Measurements",
+        "term": "Stellar observation",
+        "story": "A probe goes along the Long Lane and measures what the star is doing: how hot it is, how bright, how big. It reports back every time.",
+        "science": "Astronomers sort stars by temperature and brightness on the Hertzsprung-Russell diagram. A star moves across this diagram as it ages: the main sequence is a long diagonal band and the giants are in the upper right."
+      }
+    },
+    {
+      "id": "flow-quiet",
+      "stops": [
+        "giant",
+        "dwarf"
+      ],
+      "cargoForward": "light",
+      "cargoBack": "light",
+      "speed": 105,
+      "pauseMs": 1100,
+      "workers": 1,
+      "startDelayMs": 1300,
+      "worker": "sail",
+      "info": {
+        "title": "Light From a Fading Star",
+        "term": "Planetary nebula",
+        "story": "A sail follows the glowing ring of gas as it expands from the giant towards the white dwarf, carrying its fading light.",
+        "science": "The ring of a planetary nebula glows because the white dwarf's ultraviolet light excites the gas it shed. The glow lasts only about 10,000 years, a blink for a star."
+      }
+    },
+    {
+      "id": "flow-ash",
+      "stops": [
+        "nova",
+        "nebula"
+      ],
+      "cargoForward": "element",
+      "cargoBack": "signal",
+      "speed": 95,
+      "pauseMs": 1500,
+      "workers": 1,
+      "startDelayMs": 2200,
+      "worker": "rocket",
+      "info": {
+        "title": "Freight of Star Ash",
+        "term": "Nucleosynthesis and recycling",
+        "story": "A rocket hauls the ash of the dead star, the heavy elements, all the way back to the nebula, so that the next generation of stars can have it. Then it returns with word that it has arrived.",
+        "science": "Elements up to iron are made by fusion in stars, and the heavier ones in supernovae and in collisions of neutron stars. This enriched gas mixes into nebulae, so every generation of stars has more heavy elements than the last. Rocky planets and life need them."
+      }
+    }
+  ]
+}

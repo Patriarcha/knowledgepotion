@@ -6,7 +6,7 @@
   "buildings": [
     {
       "id": "cstar",
-      "kind": "star",
+      "kind": "bluestar",
       "label": "Companion Star",
       "at": {
         "x": 3250,
@@ -14,9 +14,9 @@
       },
       "info": {
         "title": "The Companion Star",
-        "term": "Binary star system",
-        "story": "A star that circles the black hole like a dog around its owner. It does not fall in, but the black hole keeps tugging at its outer layers, and a thin stream of gas is pulled off it.",
-        "science": "Many stars have a partner and orbit a common centre of mass. When one partner is a black hole, gas pulled from the star can flow towards it. This is how some black holes, such as Cygnus X-1, give themselves away."
+        "term": "Blue supergiant in a binary system",
+        "story": "A hot blue star that circles the black hole like a dog around its owner. Blue means very hot and very bright. The black hole keeps tugging at its outer layers, and a thin stream of gas is pulled off it.",
+        "science": "Many stars have a partner and orbit a common centre of mass. Hot, massive stars look blue-white, the cool ones red; our Sun is in between, yellow. When one partner is a black hole, gas pulled from the star flows towards it. This is how some black holes, such as Cygnus X-1 (whose partner is a blue supergiant), give themselves away."
       }
     },
     {
@@ -51,7 +51,7 @@
     },
     {
       "id": "home",
-      "kind": "planet",
+      "kind": "homeworld",
       "label": "Home",
       "at": {
         "x": 4250,
@@ -59,9 +59,9 @@
       },
       "info": {
         "title": "Home",
-        "term": "Earth, the observer",
-        "story": "Home is far away. The crews and instruments come from here, and everything the station learns is sent back to be studied.",
-        "science": "The nearest known black holes are thousands of light years from Earth, far too far for any spacecraft to visit. All we know about them comes from light, radio waves and gravitational waves that travel here, and from computer models of gravity."
+        "term": "The observers' home world",
+        "story": "Home is far away. The crews and instruments come from here, and everything the station learns is sent back to be studied. Its seas are teal and its land amber, a different world from the one on the Solar System map.",
+        "science": "The nearest known black holes are thousands of light years from any home world, far too far for a spacecraft to visit. All we know about them comes from light, radio waves and gravitational waves that travel to us, and from computer models of gravity."
       }
     }
   ],
