@@ -7,6 +7,7 @@
       "id": "manor",
       "kind": "manor",
       "label": "The Manor",
+      "caption": "Physical server",
       "at": {
         "x": 1900,
         "y": 560
@@ -22,6 +23,7 @@
       "id": "steward",
       "kind": "tower",
       "label": "Steward's Tower",
+      "caption": "Hypervisor",
       "at": {
         "x": 1500,
         "y": 620
@@ -37,6 +39,7 @@
       "id": "guesthouse-1",
       "kind": "guesthouse",
       "label": "Guest House 1",
+      "caption": "VM: database",
       "at": {
         "x": 1700,
         "y": 860
@@ -52,6 +55,7 @@
       "id": "guesthouse-2",
       "kind": "guesthouse",
       "label": "Guest House 2",
+      "caption": "VM: application",
       "at": {
         "x": 1900,
         "y": 860
@@ -67,6 +71,7 @@
       "id": "guesthouse-3",
       "kind": "guesthouse",
       "label": "Guest House 3",
+      "caption": "VM: test env",
       "at": {
         "x": 2100,
         "y": 860

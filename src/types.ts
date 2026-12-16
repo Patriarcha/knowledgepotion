@@ -46,7 +46,10 @@ export interface Bounds {
 export interface BuildingDef {
   id: string;
   kind: BuildingKind;
+  /** The name in the story, drawn above the building. */
   label: string;
+  /** Optional short name of what it stands for (the science), drawn below the building as a chip. */
+  caption?: string;
   /** Ground contact point = the door. Roads start and end here. */
   at: Point;
   info: Info;

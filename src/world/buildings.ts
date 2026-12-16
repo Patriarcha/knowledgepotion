@@ -16,6 +16,9 @@ export interface BuildingHandle {
 
 const OUTLINE = 0x4a3220;
 
+/** Monospace stack for the IT captions. JetBrains Mono is loaded by index.html; the rest are fallbacks. */
+const CODE_FONT = "'JetBrains Mono', 'Cascadia Code', 'Fira Code', Consolas, 'Courier New', monospace";
+
 /** What a drawing function returns for one building kind. */
 interface Drawn {
   body: Container;
@@ -1406,6 +1409,8 @@ export function createBuilding(def: BuildingDef, onSelect: (e: FederatedPointerE
   ring.ellipse(0, -2, width * 0.66, 26).stroke({ width: 5, color: 0xffe27a });
   ring.visible = false;
 
+  // With a caption (IT realm): the story name stands above the building and what it stands for
+  // sits below it, as a small terminal-style chip. Without one: the name below, as before.
   const label = makeText({
     text: def.label,
     style: {
@@ -1416,10 +1421,32 @@ export function createBuilding(def: BuildingDef, onSelect: (e: FederatedPointerE
       stroke: { color: 0x3b2a18, width: 4, join: 'round' },
     },
   });
-  label.anchor.set(0.5, 0);
-  label.position.set(0, 26);
+  const captionBox = new Container();
+  if (def.caption) {
+    label.anchor.set(0.5, 1);
+    label.position.set(0, hit.y - 4);
 
-  view.addChild(ring, body, label);
+    const text = makeText({
+      text: def.caption,
+      style: { fontFamily: CODE_FONT, fontSize: 14, fontWeight: 'bold', fill: 0x7ff0d4 },
+    });
+    text.anchor.set(0.5);
+    const w = text.width + 30;
+    text.x = 5;
+    const chip = new Graphics()
+      .roundRect(-w / 2, -12, w, 24, 6)
+      .fill({ color: 0x0d1b26, alpha: 0.92 })
+      .stroke({ width: 1.8, color: 0x3fb8a0 });
+    // A small "terminal" light at the left edge.
+    chip.circle(-w / 2 + 10, 0, 2.4).fill(0xff6a6a);
+    captionBox.addChild(chip, text);
+    captionBox.position.set(0, 40);
+  } else {
+    label.anchor.set(0.5, 0);
+    label.position.set(0, 26);
+  }
+
+  view.addChild(ring, body, label, captionBox);
 
   // Smoke puffs from the bakery chimney.
   const puffs: Graphics[] = [];
@@ -1448,9 +1475,9 @@ export function createBuilding(def: BuildingDef, onSelect: (e: FederatedPointerE
     view,
     bounds: {
       left: def.at.x + hit.x,
-      top: def.at.y + hit.y,
+      top: def.at.y + hit.y - (def.caption ? 26 : 0),
       right: def.at.x + hit.x + hit.width,
-      bottom: def.at.y + 44, // includes the name label
+      bottom: def.at.y + (def.caption ? 58 : 44), // includes the name label or caption
     },
     setSelected(s: boolean) {
       selected = s;

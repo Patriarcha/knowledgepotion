@@ -7,9 +7,10 @@
       "id": "shop",
       "kind": "shop",
       "label": "The Shop",
+      "caption": "Event producer",
       "at": {
         "x": 160,
-        "y": 860
+        "y": 890
       },
       "info": {
         "title": "The Shop",
@@ -22,9 +23,10 @@
       "id": "postoffice",
       "kind": "postoffice",
       "label": "Post Office",
+      "caption": "Event broker",
       "at": {
         "x": 480,
-        "y": 860
+        "y": 890
       },
       "info": {
         "title": "The Post Office and its Bell",
@@ -37,6 +39,7 @@
       "id": "workshop-1",
       "kind": "workshop",
       "label": "Warehouse",
+      "caption": "Consumer: inventory",
       "at": {
         "x": 840,
         "y": 700
@@ -52,9 +55,10 @@
       "id": "workshop-2",
       "kind": "workshop",
       "label": "Mail Room",
+      "caption": "Consumer: notify",
       "at": {
         "x": 840,
-        "y": 860
+        "y": 890
       },
       "info": {
         "title": "The Mail Room",
@@ -67,9 +71,10 @@
       "id": "workshop-3",
       "kind": "workshop",
       "label": "Ledger House",
+      "caption": "Consumer: billing",
       "at": {
         "x": 840,
-        "y": 1020
+        "y": 1080
       },
       "info": {
         "title": "The Ledger House",
@@ -98,7 +103,7 @@
       "via": [
         {
           "x": 660,
-          "y": 860
+          "y": 890
         },
         {
           "x": 660,
@@ -130,11 +135,11 @@
       "via": [
         {
           "x": 660,
-          "y": 860
+          "y": 890
         },
         {
           "x": 660,
-          "y": 1020
+          "y": 1080
         }
       ],
       "info": {

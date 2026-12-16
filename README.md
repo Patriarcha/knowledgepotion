@@ -2,7 +2,9 @@
 
 Living top-down worlds that explain STEM. Each science is a **realm** with its own look, chosen from the menu at the top. Click a building, a road or a villager to read what it stands for.
 
-**Slice 11** (this version): the Cosmos district "The Life of a Star" (nebula, main-sequence star, red giant, white dwarf, supernova, with a recycling lane that brings the star's ash back to the nebula). The Companion Star is now blue and the Home planet has teal seas and amber land, so they differ from the Sun and from Earth.
+**Slice 12** (this version): every realm is a map of the same size (3400 x 1900), and the IT buildings now show the story name above and what they stand for below, in a terminal-style monospace chip (`caption`). Cosmos was re-laid out as a map, with its four districts in the four corners.
+
+**Slice 11**: the Cosmos district "The Life of a Star" (nebula, main-sequence star, red giant, white dwarf, supernova, with a recycling lane that brings the star's ash back to the nebula). The Companion Star is now blue and the Home planet has teal seas and amber land, so they differ from the Sun and from Earth.
 
 **Slice 10**: the Cosmos district "Gravity and Black Holes": an animated black hole whose accretion disk of gas speeds up, heats up and vanishes at the horizon, a lane that bends around it like light does, and probes that keep a safe distance.
 
@@ -158,3 +160,17 @@ The road, the mover and the building look depend on the realm's ground theme and
 - `space` (Cosmos): glowing flight lanes with direction chevrons. Movers are spacecraft (`CRAFT_KINDS`: `rocket`, `probe`, `sail`), which hover and flicker their engine instead of walking. Worlds are buildings of kind `star`, `planet`, `redplanet`, `gasgiant` and `station`, `blackhole` (an animated accretion disk), `bluestar`, `homeworld`, `nebula`, `redgiant`, `whitedwarf` and `supernova` (an explosion that repeats); each rests on a docking pad.
 - To make a smooth arc between two worlds, give the road many `via` points along a curve (the Cosmos routes were made with a quadratic Bezier).
 - A flow's `worker` may be a person or a craft. Craft appear in the Inventory like any other worker.
+
+## Captions (the science name below a building)
+
+A building may have a `caption`. Then its `label` (the story name) is drawn above the building and the caption is drawn below it, in a small monospace chip:
+
+```json
+{ "id": "cottage", "kind": "cottage", "label": "Cottage", "caption": "Client", "at": { "x": 150, "y": 470 }, "info": { } }
+```
+
+Without a caption the label stays below the building, as in Cosmos. Keep captions short (about 20 characters). Leave about 220 px between buildings stacked vertically, so the label of the lower one does not touch the caption of the upper one. The font is JetBrains Mono (loaded from Google Fonts in `index.html`) with fallbacks (`CODE_FONT` in `src/world/buildings.ts`).
+
+## Map size
+
+Every realm is a map of 3400 x 1900 (`world.json`), with its districts spread over it, so that the whole-map view (key `0`) looks like a map. Place a new district in a free area rather than making the world wider.

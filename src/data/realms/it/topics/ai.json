@@ -8,6 +8,7 @@
       "id": "library",
       "kind": "library",
       "label": "Library of Examples",
+      "caption": "Training data",
       "at": {
         "x": 1850,
         "y": 1640
@@ -23,6 +24,7 @@
       "id": "readingroom",
       "kind": "hall",
       "label": "Reading Room",
+      "caption": "Training loop",
       "at": {
         "x": 2300,
         "y": 1640
@@ -38,6 +40,7 @@
       "id": "oracle",
       "kind": "oracle",
       "label": "The Oracle",
+      "caption": "Model (neural net)",
       "at": {
         "x": 2750,
         "y": 1640
@@ -53,6 +56,7 @@
       "id": "visitor",
       "kind": "cottage",
       "label": "Visitor's Cottage",
+      "caption": "User (prompt)",
       "at": {
         "x": 3150,
         "y": 1640

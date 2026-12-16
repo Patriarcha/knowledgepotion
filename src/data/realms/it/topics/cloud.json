@@ -7,6 +7,7 @@
       "id": "cloud-cottage",
       "kind": "cottage",
       "label": "Your Cottage",
+      "caption": "Customer",
       "at": {
         "x": 200,
         "y": 1400
@@ -22,6 +23,7 @@
       "id": "guildhall",
       "kind": "guildhall",
       "label": "Guild Hall",
+      "caption": "Console / API",
       "at": {
         "x": 520,
         "y": 1400
@@ -37,6 +39,7 @@
       "id": "estate",
       "kind": "estate",
       "label": "The Royal Estate",
+      "caption": "Cloud provider",
       "at": {
         "x": 930,
         "y": 1400
@@ -52,6 +55,7 @@
       "id": "instance-1",
       "kind": "farm",
       "label": "Your Farm",
+      "caption": "Instance (VM)",
       "at": {
         "x": 1280,
         "y": 1400
@@ -67,6 +71,7 @@
       "id": "instance-2",
       "kind": "farm",
       "label": "Extra Farm",
+      "caption": "Autoscaled VM",
       "at": {
         "x": 1530,
         "y": 1400
@@ -82,6 +87,7 @@
       "id": "counting",
       "kind": "shop",
       "label": "Counting House",
+      "caption": "Billing / metering",
       "at": {
         "x": 520,
         "y": 1620

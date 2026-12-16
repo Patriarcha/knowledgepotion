@@ -28,6 +28,13 @@ async function start(): Promise<void> {
   // error box below instead of only in the console.
   const realms = loadRealms();
 
+  // Canvas text is drawn once, so wait (but not for long) until the IT font is ready.
+  try {
+    await Promise.race([document.fonts.load('bold 14px "JetBrains Mono"'), new Promise((r) => setTimeout(r, 1500))]);
+  } catch {
+    /* the fallback monospace fonts are fine */
+  }
+
   const app = new Application();
   await app.init({
     background: 0x0b0f14,

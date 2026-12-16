@@ -8,8 +8,8 @@
       "kind": "signpost",
       "label": "Welcome to the Star Map",
       "at": {
-        "x": 1000,
-        "y": 520
+        "x": 2800,
+        "y": 1250
       },
       "info": {
         "title": "Welcome to the Star Map",
@@ -23,8 +23,8 @@
       "kind": "signpost",
       "label": "Galaxies",
       "at": {
-        "x": 1000,
-        "y": 880
+        "x": 2800,
+        "y": 1600
       },
       "info": {
         "title": "Galaxies",

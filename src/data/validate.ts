@@ -128,6 +128,7 @@ export function parseTopic(raw: unknown, file: string): TopicDef {
       id: str(o, 'id', where),
       kind: oneOf(o, 'kind', where, BUILDING_KINDS),
       label: str(o, 'label', where),
+      caption: typeof o.caption === 'string' && o.caption.trim() !== '' ? o.caption : undefined,
       at: point(o.at, `${where}.at`),
       info: info(o.info, `${where}.info`),
     };
